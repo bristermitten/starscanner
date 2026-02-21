@@ -7,6 +7,9 @@ service = vo.dal.TAPService(base_url)
 
 PSC_TO_LY = 3.26156
 K_TO_C = -273.15
+EARTH_MASS = 5.972e+24
+EARTH_RADIUS = 6371
+G = 6.6743e-11      # This is the gravitational constant, whatever that is
 
 def galactic_to_cartesian(l, b, d):
     x = d * np.cos(b) * np.cos(l)
@@ -25,6 +28,11 @@ def galactic_distance(source, dest):
     x_d, y_d, z_d = galactic_to_cartesian(dest["glon"], dest["glat"], dest["sy_dist"])
     d = np.sqrt((x_s - x_d)**2 + (y_s - y_d)**2 + (z_s - z_d)**2)
     return d * PSC_TO_LY
+
+def get_gravity(planet):
+    M = planet["pl_masse"] * EARTH_MASS
+    R = planet["pl_rade"] * EARTH_RADIUS
+    return (M * G) / R**2 
 
 def get_planets(pl_name=None, 
                 hostname=None, 
@@ -86,6 +94,7 @@ def get_planets(pl_name=None,
     results = service.search(query)
     table = results.to_table()
     df = table.to_pandas()
+    df["gravity"] = df.apply(get_gravity, axis=1)
     return df
 
 get_planets()
