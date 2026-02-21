@@ -1,3 +1,5 @@
+import logging
+
 import pyvo as vo # type: ignore[import-untyped]
 import pandas as pd
 import numpy as np
@@ -6,6 +8,8 @@ from server_types import PlanetQuery, GalacticCoord
 
 base_url = "https://exoplanetarchive.ipac.caltech.edu/TAP"
 service = vo.dal.TAPService(base_url)
+
+logger = logging.getLogger(__name__)
 
 PSC_TO_LY = 3.26156
 K_TO_C = -273.15
@@ -62,20 +66,21 @@ def get_planets(query : PlanetQuery | None = None) -> pd.DataFrame | None:
         SELECT
             TOP 10 *
         FROM
-            ps
+            pscomppars
         """
-    else: 
+    else:
         conditions = " AND ".join(conditions)
         query_str = f"""
-        SELECT 
-            pl_name, hostname, pl_orbper, pl_rade, pl_masse, pl_eqt, glat, glon, sy_dist
-        FROM 
-            ps
+        SELECT
+            *
+        FROM
+            pscomppars
         WHERE
             {conditions}
         """
     results = service.search(query_str) # type: ignore[call-arg]
     table = results.to_table()
     df = table.to_pandas()
+    logger.info(table)
     df["gravity"] = df.apply(get_gravity, axis=1)
     return df

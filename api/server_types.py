@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PlanetQuery(BaseModel):        
@@ -18,15 +18,16 @@ class PlanetQuery(BaseModel):
 
 class Planet(BaseModel):
       """An exoplanet and its key physical and positional properties."""
-      pl_name: str = Field(None, description="Name of the exoplanet")
-      hostname: str = Field(None, description="Name of the host stellar system")
-      pl_orbper: float = Field(None, description="Orbital period in days")
-      pl_rade: float = Field(None, description="Planet radius in Earth radii")
-      pl_masse: float = Field(None, description="Planet mass in Earth masses")
-      pl_eqt: float = Field(None, description="Equilibrium temperature in Kelvins")
-      glat: float = Field(None, description="Galactic latitude in degrees")
-      glon: float = Field(None, description="Galactic longitude in degrees")
-      sy_dist: float = Field(None, description="Distance from the Sun in parsecs")
+      model_config = ConfigDict(extra="allow")
+      pl_name: str | None = Field(None, description="Name of the exoplanet")
+      hostname: str | None = Field(None, description="Name of the host stellar system")
+      pl_orbper: float | None = Field(None, description="Orbital period in days")
+      pl_rade: float | None = Field(None, description="Planet radius in Earth radii")
+      pl_masse: float | None = Field(None, description="Planet mass in Earth masses")
+      pl_eqt: float | None = Field(None, description="Equilibrium temperature in Kelvins")
+      glat: float | None = Field(None, description="Galactic latitude in degrees")
+      glon: float | None = Field(None, description="Galactic longitude in degrees")
+      sy_dist: float | None = Field(None, description="Distance from the Sun in parsecs")
 
 
 class GalacticCoord(BaseModel):
