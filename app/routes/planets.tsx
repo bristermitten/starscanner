@@ -19,13 +19,13 @@ export async function loader({ params }: Route.LoaderArgs): Promise<Planet[]> {
             pl_name: params.planetId,
         },
     });
-    if (error) {
+    /*if (error) {
         console.error(error);
         return TEST_PLANETS;
     }
     if (data.length === 0) {
         return TEST_PLANETS;
-    }
+    }*/
     return TEST_PLANETS;
 }
 
