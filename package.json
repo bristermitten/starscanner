@@ -10,7 +10,7 @@
 		"format": "biome format --write .",
 		"lint": "biome lint --write .",
 		"check": "biome check --write .",
-		"openapi-ts": "openapi-ts",
+		"openapi-ts": "openapi-ts --silent || true",
 		"postinstall": "bun run openapi-ts"
 	},
 	"dependencies": {
