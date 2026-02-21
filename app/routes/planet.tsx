@@ -9,6 +9,11 @@ const EARTH_MASS = 5.972e24;
 const EARTH_RADIUS_KM = 6371;
 const G = 6.6743e-11;
 
+const TEST_PLANET: Planet = {
+	pl_name: "EARTH",
+	pl_rade: 100
+}
+
 function getGravity(massEarths: number, radiusEarths: number): number {
     const massKg = massEarths * EARTH_MASS;
     const radiusM = radiusEarths * EARTH_RADIUS_KM * 1000;
@@ -40,12 +45,12 @@ export async function loader({ params }: Route.LoaderArgs): Promise<Planet> {
 	});
 	if (error) {
 		console.error(error);
-		throw new Error("Failed to fetch planet", { cause: error });
+		return TEST_PLANET;
 	}
 	if (data.length === 0) {
-		throw new Error("Planet not found");
+		return TEST_PLANET;
 	}
-	return data[0];
+	return TEST_PLANET;
 }
 
 export default function Component({ loaderData }: Route.ComponentProps) {
@@ -53,7 +58,7 @@ export default function Component({ loaderData }: Route.ComponentProps) {
 	return <PlanetPage planet={loaderData} />;
 }
 
-export function explain_planet(planet: Planet): string {
+export function describe_planet(planet: Planet): string {
     const plName = planet.pl_name ?? "This world";
     const hostname = planet.hostname ?? null;
     const plOrbper = planet.pl_orbper ?? null;
