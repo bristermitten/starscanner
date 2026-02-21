@@ -41,9 +41,9 @@ export default function SearchResults() {
       <div className="flex-1 mx-auto my-1">
         <SearchSummary />
       </div>
-      <div className="flex-5 flex flex-row gap-10 mb-15 px-[2.5dvw]">
-        <div className="flex-1"></div>
-        <div className="flex-3 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px]">
+      <div className="flex-5 flex flex-row gap-5 mb-15 px-[2.5dvw]">
+        <div className="flex-3"></div>
+        <div className="flex-6 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px]">
           <div className="flex flex-col gap-5">
             {tickets.map((ticket) => {
               return (
@@ -81,7 +81,7 @@ export default function SearchResults() {
                     <p className="text-center mb-1">
                       ₰{ticket.price.toLocaleString()}
                     </p>
-                    <div className="border border-gray-400 rounded-3xl py-1 px-3 bg-indigo-600 font-bold mt-auto mb-0 w-fit mx-auto">
+                    <div className="border border-gray-400 rounded-xl py-1 px-3 bg-indigo-600 font-bold mt-auto mb-0 w-fit mx-auto hover:bg-indigo-700">
                       Buy
                     </div>
                   </div>
@@ -90,14 +90,23 @@ export default function SearchResults() {
             })}
           </div>
         </div>
-        <div className="flex-1 grid gap-0">
+        <div className="flex-3 grid gap-y-5 h-fit">
           <div className="flex-1 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px] h-fit">
-            Accom
+            <h2 className="text-lg font-bold">
+              Found flights? Now find a hotel
+            </h2>
+            <p>
+              Get results from all the top hotel sites right here on
+              Starscanner.
+            </p>
+            <button className="border border-gray-400 rounded-xl py-1 px-3 bg-indigo-600 font-bold mt-5 w-fit mx-auto hover:bg-indigo-700">
+              Explore hotels
+            </button>
           </div>
           <div className="flex-1 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px] h-fit">
-            <h2 className="font-bold">Rover hire in {to}</h2>
+            <h2 className="font-bold text-lg">Rover hire in {to}</h2>
             <p>Don't stop at flights - find deals on wheels, too.</p>
-            <div className="rounded-md bg-indigo-600 relative w-full min-h-fit p-3 mt-5">
+            <div className="rounded-md bg-indigo-600 relative w-full min-h-fit p-3 mt-5 hover:bg-indigo-700">
               <img src="/rover.webp" className="w-3/5 object-cover" />
               <div className="text-right float-right absolute right-3 top-3">
                 <p className="">Rover hire from</p>
