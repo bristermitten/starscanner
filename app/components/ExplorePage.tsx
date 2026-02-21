@@ -190,6 +190,11 @@ function getTaglines(filters: ExploreFilters): Tagline[] {
 			sub: "We'll search every corner of the galaxy to find the perfect destination for you",
 		});
 
+	if (lines.length === 0) {
+		lines.push({
+			text: "Great choice! We have plenty of options matching your criteria.",
+		});
+	}
 	return lines;
 }
 
@@ -315,7 +320,7 @@ export const ExplorePage: React.FC = () => {
 	return (
 		<BlurredItem>
 			<Fieldset>
-				<div className="flex items-baseline gap-3 mb-2">
+				<div className="flex items-baseline gap-2 mb-2">
 					<Legend className="text-white font-semibold text-sm">
 						What are you looking for?
 					</Legend>
@@ -324,18 +329,18 @@ export const ExplorePage: React.FC = () => {
 					</p>
 				</div>
 
-				{/* Tagline area — compact */}
-				{taglines.length > 0 && (
-					<p className="text-xs italic text-purple-300/80 mb-3">
-						{taglines[0].text}
-						{taglines[0].sub && (
-							<span className="text-gray-500 ml-1.5">{taglines[0].sub}</span>
-						)}
-					</p>
-				)}
+				<div className="min-h-4 mb-3">
+					{taglines.length > 0 && (
+						<p className="text-xs italic text-purple-300/80">
+							{taglines[0].text}
+							{taglines[0].sub && (
+								<span className="text-gray-500 ml-1.5">{taglines[0].sub}</span>
+							)}
+						</p>
+					)}
+				</div>
 
 				<div className="grid grid-cols-2 gap-x-8 gap-y-5">
-					{/* Star Colour */}
 					<div className="space-y-2">
 						<SectionLabel>Star Colour</SectionLabel>
 						<div className="flex gap-2 flex-wrap">
@@ -347,10 +352,11 @@ export const ExplorePage: React.FC = () => {
 										type="button"
 										onClick={() => toggle(starTypes, star.key, setStarTypes)}
 										className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all text-sm
-										${active
+										${
+											active
 												? `${star.border} bg-white/15 shadow-md ${star.glow}`
 												: "border-white/20 bg-white/5 hover:bg-white/10"
-											}`}
+										}`}
 									>
 										<span className={`w-3 h-3 rounded-full ${star.color}`} />
 										<span className="text-white">{star.label}</span>
@@ -428,19 +434,21 @@ export const ExplorePage: React.FC = () => {
 				</div>
 
 				{/* Warnings for impossible combos */}
-				{warnings.length > 0 && (
-					<div className="mt-5 space-y-2">
-						{warnings.map((w) => (
-							<div
-								key={w}
-								className="flex items-start gap-2 text-amber-400 text-xs bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2"
-							>
-								<span className="shrink-0 mt-0.5">⚠</span>
-								<span>{w}</span>
-							</div>
-						))}
-					</div>
-				)}
+				<div className="mt-5 min-h-10">
+					{warnings.length > 0 && (
+						<div className="mt-5 space-y-2">
+							{warnings.map((w) => (
+								<div
+									key={w}
+									className="flex items-start gap-2 text-amber-400 text-xs bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2"
+								>
+									<span className="shrink-0 mt-0.5">⚠</span>
+									<span>{w}</span>
+								</div>
+							))}
+						</div>
+					)}
+				</div>
 			</Fieldset>
 		</BlurredItem>
 	);

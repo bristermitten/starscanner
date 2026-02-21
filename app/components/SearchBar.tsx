@@ -30,9 +30,6 @@ const PLANET_OPTIONS = [
 
 const EXPLORE_OPTION = "__EXPLORE__";
 
-const INPUT_CLASS =
-	"px-6 py-4 pr-12 text-lg border-2 border-white rounded-xl bg-white/10 backdrop-blur-sm text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:bg-white/20 transition-all w-full";
-
 const OPTION_CLASS = (focus: boolean) =>
 	`px-4 py-2 cursor-pointer text-white ${focus ? "bg-blue-600" : "bg-transparent"}`;
 
@@ -41,6 +38,7 @@ type PlanetComboboxProps = {
 	placeholder: string;
 	value: string;
 	onChange: (value: string) => void;
+	compact: boolean;
 	extraOptions?: React.ReactNode;
 };
 
@@ -49,6 +47,7 @@ const PlanetCombobox = ({
 	placeholder,
 	value,
 	onChange,
+	compact,
 	extraOptions,
 }: PlanetComboboxProps) => {
 	const inputRef = useRef<HTMLInputElement | null>(null);
@@ -82,6 +81,9 @@ const PlanetCombobox = ({
 		inputRef.current?.focus();
 	};
 
+	const commonComboBoxClasses =
+		"border-2 border-white rounded-xl bg-white/10 backdrop-blur-sm text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:bg-white/20 transition-all w-full";
+
 	return (
 		<Combobox value={value} onChange={handleSelect}>
 			<div className="relative">
@@ -89,7 +91,10 @@ const PlanetCombobox = ({
 					ref={inputRef}
 					id={id}
 					placeholder={placeholder}
-					className={INPUT_CLASS}
+					className={
+						commonComboBoxClasses +
+						(compact ? " px-4 py-2 pr-10 text-sm" : " px-6 py-4 pr-12 text-lg")
+					}
 					autoComplete="off"
 					value={value}
 					onChange={(e) => {
@@ -214,7 +219,7 @@ export const SearchBar = ({
 	return (
 		<form
 			onSubmit={handleSubmit(onSubmit)}
-			className="flex flex-col gap-6 w-full max-w-5xl px-4"
+			className="flex flex-col gap-4 w-full max-w-5xl px-4"
 		>
 			<div className="flex gap-6 items-end">
 				<div className="flex-1 flex flex-col">
@@ -235,6 +240,7 @@ export const SearchBar = ({
 								placeholder="Enter home planet"
 								value={field.value ?? ""}
 								onChange={field.onChange}
+								compact={isExploreMode}
 							/>
 						)}
 					/>
@@ -245,7 +251,7 @@ export const SearchBar = ({
 					<BlurredItem>
 						<label
 							htmlFor="destinationPlanet"
-							className="text-sm font-semibold text-white mb-3 uppercase tracking-wider"
+							className="text-sm font-semibold text-white uppercase tracking-wider"
 						>
 							Destination Planet
 						</label>
@@ -255,7 +261,7 @@ export const SearchBar = ({
 						<div className="relative group">
 							<button
 								type="button"
-								className="px-6 py-4 text-lg border-2 border-purple-500/60 rounded-xl backdrop-blur-sm  bg-purple-500/10 text-white/90 text-left w-full hover:border-purple-400 transition-all"
+								className="px-4 py-2 text-sm border-2 border-purple-500/60 rounded-xl backdrop-blur-sm  bg-purple-500/10 text-white/90 text-left w-full hover:border-purple-400 transition-all"
 								onClick={openDestinationSearch}
 							>
 								<div className="flex items-center gap-2">
@@ -288,6 +294,7 @@ export const SearchBar = ({
 										onExploreModeChange(false);
 										field.onChange(value);
 									}}
+									compact={isExploreMode}
 									extraOptions={
 										<ComboboxOption
 											value={EXPLORE_OPTION}
@@ -312,7 +319,7 @@ export const SearchBar = ({
 					)}
 
 					{errors.destinationPlanet && (
-						<span className="absolute -bottom-6 left-0 text-red-300 text-xs font-semibold">
+						<span className="absolute-bottom-6 left-0 text-red-300 text-xs font-semibold">
 							{errors.destinationPlanet.message}
 						</span>
 					)}
@@ -323,7 +330,7 @@ export const SearchBar = ({
 				<div className="relative rounded-xl border border-white/10 bg-black/40 text-white text-sm">
 					<div
 						ref={exploreScrollRef}
-						className="p-2 max-h-[65vh] overflow-y-auto scroll-smooth"
+						className="p-2 max-h-[70vh] overflow-y-auto scroll-smooth"
 					>
 						<ExplorePage />
 					</div>
