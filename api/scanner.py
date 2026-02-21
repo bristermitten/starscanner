@@ -1,6 +1,8 @@
-import pyvo as vo
+import pyvo as vo # type: ignore[import-untyped]
 import pandas as pd
 import numpy as np
+
+from server_types import PlanetQuery, GalacticCoord
 
 base_url = "https://exoplanetarchive.ipac.caltech.edu/TAP"
 service = vo.dal.TAPService(base_url)
@@ -17,15 +19,10 @@ def galactic_to_cartesian(l, b, d):
     z = d * np.sin(b)
     return x, y, z
 
-def galactic_distance(source, dest):
-    """
-    Compute the galactic distance between two celestial objects in lightyears.
-    
-    :param tuple source: The source object's galactic coordinates.
-    :param tuple dest: The destination object's galactic coordinates.
-    """
-    x_s, y_s, z_s = galactic_to_cartesian(source["glon"], source["glat"], source["sy_dist"])
-    x_d, y_d, z_d = galactic_to_cartesian(dest["glon"], dest["glat"], dest["sy_dist"])
+def galactic_distance(source: GalacticCoord, dest: GalacticCoord) -> float:
+    """Compute the galactic distance between two celestial objects in lightyears."""
+    x_s, y_s, z_s = galactic_to_cartesian(source.glon, source.glat, source.sy_dist)
+    x_d, y_d, z_d = galactic_to_cartesian(dest.glon, dest.glat, dest.sy_dist)
     d = np.sqrt((x_s - x_d)**2 + (y_s - y_d)**2 + (z_s - z_d)**2)
     return d * PSC_TO_LY
 
@@ -34,25 +31,14 @@ def get_gravity(planet):
     R = planet["pl_rade"] * EARTH_RADIUS
     return (M * G) / R**2 
 
-def get_planets(pl_name=None, 
-                hostname=None, 
-                sy_snum=None, 
-                sy_pnum=None, 
-                sy_mnum=None, 
-                cb_flag=None,
-                pl_orbper=None,
-                pl_rade=None,
-                pl_masse=None,
-                pl_eqt=None,
-                st_spectype=None,
-                st_age=None):
+def get_planets(query : PlanetQuery | None = None) -> pd.DataFrame | None:
     """
     Returns all planets that satisfy the given keyword arguments. All tuple keywords are the respective minimum and maximum
     value for that parameter, and it is inclusive.
 
     :param str pl_name: The name of the exoplanet.
     :param str hostname: The name of the host stellar system.
-    :param tuple sy_snym: The number of stars in the system.
+    :param tuple sy_snum: The number of stars in the system.
     :param tuple sy_pnum: The number of planets in the system.
     :param int cb_flag: A flag that indicates if the planet orbits a binary system.
     :param tuple pl_orbper: Time the planet takes to make a complete orbit of the host system in days.
@@ -62,18 +48,15 @@ def get_planets(pl_name=None,
     :param str st_spectype: Classification of the star based on their spectral characteristics, using the Morgan-Keenan system.
     :param tuple st_age: The age of the host star, given in Giga years.
     """
-    conditions = []
-
-    args = locals()
-    for key in args.keys():
-        value = args[key]
-        if value is not None:
-            if type(value) == str:
-                conditions.append(f"{key} = '{value}'")
-            elif type(value) == tuple:
-                conditions.append(f"{key} BETWEEN {value[0]} AND {value[1]}")
-            elif type(value) == int:
-                conditions.append(f"{key} = {value}")
+    conditions = []            
+                                                                                                                                                                 
+    for key, value in query.model_dump(exclude_none=True).items() if query else {}:
+          if isinstance(value, str):
+              conditions.append(f"{key} = '{value}'")
+          elif isinstance(value, tuple):
+              conditions.append(f"{key} BETWEEN {value[0]} AND {value[1]}")
+          elif isinstance(value, int):
+              conditions.append(f"{key} = {value}")
     if len(conditions) == 0:
         query = """
         SELECT
@@ -83,7 +66,7 @@ def get_planets(pl_name=None,
         """
     else: 
         conditions = " AND ".join(conditions)
-        query = f"""
+        query_str = f"""
         SELECT 
             pl_name, hostname, pl_orbper, pl_rade, pl_masse, pl_eqt, glat, glon, sy_dist
         FROM 
@@ -91,10 +74,8 @@ def get_planets(pl_name=None,
         WHERE
             {conditions}
         """
-    results = service.search(query)
+    results = service.search(query_str) # type: ignore[call-arg]
     table = results.to_table()
     df = table.to_pandas()
     df["gravity"] = df.apply(get_gravity, axis=1)
     return df
-
-get_planets()
