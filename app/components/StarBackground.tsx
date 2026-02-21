@@ -4,12 +4,12 @@ import NET, { type NetInstance } from "vanta/dist/vanta.net.min";
 
 export const StarBackground = ({ children }: { children: ReactNode }) => {
 	const [vantaEffect, setVantaEffect] = useState<NetInstance | null>(null);
-	const myRef = useRef(null);
+	const bgRef = useRef(null);
 	useEffect(() => {
-		if (!vantaEffect && myRef.current) {
+		if (!vantaEffect && bgRef.current) {
 			setVantaEffect(
 				NET({
-					el: myRef.current,
+					el: bgRef.current,
 					THREE: THREE,
 					mouseControls: true,
 					touchControls: true,
@@ -31,8 +31,9 @@ export const StarBackground = ({ children }: { children: ReactNode }) => {
 		};
 	}, [vantaEffect]);
 	return (
-		<div ref={myRef} className={"w-full min-h-screen"}>
-			<div className={"relative z-10"}> {children}</div>
-		</div>
+		<>
+			<div ref={bgRef} className="fixed inset-0 w-full h-full" />
+			<div className="relative z-10">{children}</div>
+		</>
 	);
 };

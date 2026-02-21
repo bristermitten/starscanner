@@ -13,7 +13,7 @@ export function HomePage() {
 	};
 
 	return (
-		<main className="flex h-screen w-full flex-col overflow-hidden">
+		<main className="flex min-h-screen w-full flex-col">
 			<div className="flex flex-col items-center w-full pt-20">
 				<div className="relative flex justify-center py-10 px-20">
 					<BlurredItem>

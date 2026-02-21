@@ -7,13 +7,13 @@ import {
 import type React from "react";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { FaInfoCircle, FaSearch } from "react-icons/fa";
+import { FaSearch } from "react-icons/fa";
 import { BlurredItem } from "~/components/BlurredItem";
+import { ExplorePage } from "~/components/ExplorePage";
 
 export type SearchBarProps = {
 	homePlanet: string;
 	destinationPlanet: string;
-	speciesLifespan?: number;
 };
 
 const PLANET_OPTIONS = [
@@ -160,12 +160,10 @@ export const SearchBar = ({
 		getValues,
 		formState: { errors },
 		setValue,
-		register,
 	} = useForm<SearchBarProps>({
 		defaultValues: {
 			homePlanet: "",
 			destinationPlanet: "",
-			speciesLifespan: undefined,
 		},
 	});
 
@@ -283,39 +281,11 @@ export const SearchBar = ({
 						</span>
 					)}
 				</div>
-
-				{/* Species Lifespan */}
-				<div className="flex-1 flex flex-col">
-					<BlurredItem>
-						<div className="flex items-center gap-2">
-							<label
-								htmlFor="speciesLifespan"
-								className="text-sm font-semibold text-white uppercase tracking-wider"
-							>
-								Species Lifespan
-								<span className="ml-2 text-xs text-gray-300 font-normal">
-									(Optional)
-								</span>
-							</label>
-							<div className="group relative cursor-help">
-								<FaInfoCircle className="text-gray-300 hover:text-white transition-colors" />
-								<Tooltip text="We'll only route you to places you can reach in your lifetime!" />
-							</div>
-						</div>
-					</BlurredItem>
-					<input
-						id="speciesLifespan"
-						type="number"
-						placeholder="Lifetime in years"
-						{...register("speciesLifespan", { valueAsNumber: true })}
-						className="px-6 py-4 text-lg border-2 border-white rounded-xl bg-white/10 backdrop-blur-sm text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:bg-white/20 transition-all"
-					/>
-				</div>
 			</div>
 
 			{isExploreMode && (
 				<div className="rounded-xl border border-white/10 bg-black/40 p-4 text-white text-sm">
-					Exploration Mode! TODO
+					<ExplorePage />
 				</div>
 			)}
 
