@@ -1,3 +1,5 @@
+import logging
+
 import pyvo as vo # type: ignore[import-untyped]
 import pandas as pd
 import numpy as np
@@ -6,6 +8,8 @@ from server_types import PlanetQuery, GalacticCoord
 
 base_url = "https://exoplanetarchive.ipac.caltech.edu/TAP"
 service = vo.dal.TAPService(base_url)
+
+logger = logging.getLogger(__name__)
 
 PSC_TO_LY = 3.26156
 K_TO_C = -273.15
@@ -133,26 +137,33 @@ def get_planets(query : PlanetQuery | None = None) -> pd.DataFrame | None:
               conditions.append(f"{key} BETWEEN {value[0]} AND {value[1]}")
           elif isinstance(value, int):
               conditions.append(f"{key} = {value}")
+
+    columns = "pl_name, hostname, pl_letter, discoverymethod, disc_year, disc_facility," \
+    "pl_rade, pl_masse, pl_dens, pl_eqt, pl_orbper, pl_orbsmax, pl_orbeccen, pl_orbincl" \
+    "st_teff, st_rad, st_mass, st_age, st_spectype, st_lum" \
+    "sy_snum, sy_pnum, sy_dist, glat, glon, ra, dec" \
+    "cb_flag"
     if len(conditions) == 0:
-        query_str = """
+        query_str_str = f"""
         SELECT
-            TOP 10 *
+            TOP 10 {columns}
         FROM
-            ps
+            pscomppars
         """
-    else: 
+    else:
         conditions = " AND ".join(conditions)
         query_str = f"""
-        SELECT 
-            pl_name, hostname, pl_orbper, pl_rade, pl_masse, pl_eqt, glat, glon, sy_dist
-        FROM 
-            ps
+        SELECT
+            {columns}
+        FROM
+            pscomppars
         WHERE
             {conditions}
         """
     results = service.search(query_str) # type: ignore[call-arg]
     table = results.to_table()
     df = table.to_pandas()
+    logger.info(table)
     df["gravity"] = df.apply(get_gravity, axis=1)
     return df
 

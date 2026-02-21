@@ -1,63 +1,90 @@
+import moment from "moment";
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import Header from "~/components/Header";
 import { SearchBar } from "~/components/SearchBar";
+import SearchSummary from "~/components/SearchSummary";
 
-export default function SearchResults({ from, to }) {
-	const [packages, _setPackages] = useState([
-		{ name: "Budget", description: "Won't cost you an arm *and* a leg" },
-		{ name: "Sightseer", description: "Take in the sights of the galaxy" },
-		{
-			name: "Generational",
-			description:
-				"No cryo included, a lovely gift for your great-great grandchildren!",
-		},
-	]);
+export default function SearchResults() {
+  let [tickets, setTickets] = useState([
+    { airline: "SpaceY", duration: 90.7, price: 30_000 },
+    { airline: "RedCentre", duration: 115.3, price: 23_500 },
+    { airline: "FunnyName", duration: 900.0, price: 10_900 },
+  ]);
 
-	return (
-		<div
-			style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}
-		>
-			<div style={{ flex: 1 }}>
-				<Header />
-			</div>
-			<div className="flex-1 mx-auto my-10">
-				<SearchBar />
-			</div>
-			<div className="flex-5 border border-white rounded-xl w-[80dvw] ml-auto mr-auto mb-15 p-5 bg-black/10 backdrop-blur-[6px]">
-				<h1 className="text-2xl mb-3">
-					Packages for {from} to {to}
-				</h1>
+  const [searchParams, setSearchParams] = useSearchParams();
+  const from = searchParams.get("src")!;
+  const to = searchParams.get("to")!;
 
-				<div className="grid grid-cols-3 grid-flow-col gap-16">
-					{packages.map((pkg) => {
-						return (
-							<div
-								key={pkg.name}
-								className="border border-gray-400 rounded-sm p-3 bg-black/60 items-center"
-							>
-								<table className="h-full">
-									<tr>
-										<td valign="top">
-											<h2 className="text-lg">{pkg.name}</h2>
-											<p>{pkg.description}</p>
-											<img
-												alt={pkg.name}
-												className="w-[80%] mx-auto my-2"
-												src="/"
-											/>
-										</td>
-									</tr>
-									<td valign="bottom">
-										<div className="border border-gray-400 rounded-3xl py-1 px-3 bg-indigo-600 font-bold mt-auto mb-0 w-fit mx-auto">
-											Find out more
-										</div>
-									</td>
-								</table>
-							</div>
-						);
-					})}
-				</div>
-			</div>
-		</div>
-	);
+  function fakeAirport(full: string): string {
+    const words = full.split(" ", 3);
+    let code = ["", "", ""];
+    let word = 0;
+    let in_word = [0, 0, 0];
+    while (code.map((x) => x.length).reduce((x, y) => x + y) < 3) {
+      if (in_word[word] < words[word].length) {
+        code[word] += words[word][in_word[word]];
+      }
+      in_word[word] += 1;
+      word = (word + 1) % words.length;
+    }
+    return code.join("").toUpperCase();
+  }
+
+  return (
+    <div
+      style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}
+    >
+      <div style={{ flex: 1 }}>
+        <Header />
+      </div>
+      <div className="flex-1 mx-auto my-10">
+        <SearchSummary />
+      </div>
+      <div className="flex-5 border border-white rounded-xl w-[50dvw] ml-auto mr-auto mb-15 p-5 bg-black/10 backdrop-blur-[6px]">
+        <div className="flex flex-col gap-5">
+          {tickets.map((ticket) => {
+            return (
+              <div
+                className="border border-gray-400 rounded-sm p-3 bg-black/60 items-center flex"
+                key={ticket.airline}
+              >
+                <span className="flex-1">{ticket.airline}</span>
+                <div className="flex-2 items-center flex">
+                  <span>
+                    <p>{moment(new Date()).format("DD/MM/YYYY")}</p>
+                    <p>{fakeAirport(from)}</p>
+                  </span>
+                  <span className="inline-block mx-2">
+                    <span className="mx-10">{ticket.duration} years</span>
+                    <div className="flex flex-row items-center">
+                      <div className="flex-10 border border-white border-dashed inline w-5 h-min mr-1"></div>
+                      <img src="/spaceship.svg" className="invert inline h-4" />
+                    </div>
+                    <span>&nbsp;</span>
+                  </span>
+                  <span>
+                    <p>
+                      {moment(new Date())
+                        .add(moment.duration(ticket.duration, "years"))
+                        .format("DD/MM/YYYY")}
+                    </p>
+                    <p>{fakeAirport(to)}</p>
+                  </span>
+                </div>
+                <div className="flex-1">
+                  <p className="text-center mb-1">
+                    ₰{ticket.price.toLocaleString()}
+                  </p>
+                  <div className="border border-gray-400 rounded-3xl py-1 px-3 bg-indigo-600 font-bold mt-auto mb-0 w-fit mx-auto">
+                    Buy
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
 }

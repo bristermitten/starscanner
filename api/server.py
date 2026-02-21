@@ -1,10 +1,16 @@
-from fastapi import FastAPI
+import logging
+import math
+
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from scanner import galactic_distance, get_planets
 from fastapi.routing import APIRoute
 
 from server_types import DistanceRequest, DistanceResponse, Planet, PlanetQuery
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 app = FastAPI()
 app.add_middleware(
@@ -31,16 +37,26 @@ def use_route_names_as_operation_ids(app: FastAPI) -> None:
 
 
 
-@app.get("/planets", response_model=list[Planet])
+@app.post("/planets", response_model=list[Planet])
 def search_planets(query: PlanetQuery) -> list[Planet]:
-    df = get_planets( query)
+    logger.info("Searching planets with query: %s", query.model_dump(exclude_none=True))
+    df = get_planets(query)
     if df is None:
+        logger.info("No results found")
         return []
-    return [Planet(**row) for row in df.to_dict(orient="records")] # type: ignore[arg-type]
+    records = df.to_dict(orient="records")
+    for record in records:
+        for key, value in record.items():
+            if isinstance(value, float) and math.isnan(value):
+                record[key] = None
+    logger.info("Returning %d planets", len(records))
+    return [Planet(**row) for row in records] # type: ignore[arg-type]
 
-@app.get("/distance")
+@app.post("/distance")
 def compute_distance(data: DistanceRequest) -> DistanceResponse:
+    logger.info("Computing distance from %s to %s", data.source, data.dest)
     d = galactic_distance(data.source, data.dest)
+    logger.info("Distance: %.2f ly", float(d))
     return DistanceResponse(distance_ly=float(d))
 
 use_route_names_as_operation_ids(app)
