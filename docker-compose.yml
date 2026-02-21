@@ -1,0 +1,12 @@
+services:
+  spacescanner-frontend:
+    build: .
+    ports:
+      - 0221:5173
+
+    restart: always
+
+  spacescanner-backend:
+    build: api
+    ports:
+      - 0222:80

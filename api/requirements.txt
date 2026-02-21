@@ -1,0 +1,5 @@
+fastapi[standard]
+pyvo
+pandas
+numpy
+pydantic
