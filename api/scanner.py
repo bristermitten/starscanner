@@ -67,7 +67,12 @@ def get_planets(pl_name=None,
             elif type(value) == int:
                 conditions.append(f"{key} = {value}")
     if len(conditions) == 0:
-        return None
+        query = """
+        SELECT
+            TOP 10 *
+        FROM
+            ps
+        """
     else: 
         conditions = " AND ".join(conditions)
         query = f"""
