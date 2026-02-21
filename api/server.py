@@ -1,7 +1,6 @@
 import fastapi
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
 from scanner import get_planets, galactic_distance
 
 app = fastapi()
