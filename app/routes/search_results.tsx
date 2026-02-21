@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Header from "~/components/Header";
 import { SearchBar } from "~/components/SearchBar";
 
 export default function SearchResults({ from, to, max_awake }) {
@@ -16,11 +17,13 @@ export default function SearchResults({ from, to, max_awake }) {
     <div
       style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}
     >
-      <div style={{ flex: 1 }}>Header</div>
-      <div style={{ flex: 2 }}>
+      <div style={{ flex: 1 }}>
+        <Header />
+      </div>
+      <div className="flex-1 mx-auto my-10">
         <SearchBar />
       </div>
-      <div className="flex-5 border border-white rounded-xl w-[80dvw] ml-auto mr-auto mb-5 p-5 bg-black/30 backdrop-blur-xl">
+      <div className="flex-5 border border-white rounded-xl w-[80dvw] ml-auto mr-auto mb-15 p-5 bg-black/10 backdrop-blur-[6px]">
         <h1 className="text-2xl mb-3">
           Packages for {from} to {to}
         </h1>
@@ -28,7 +31,7 @@ export default function SearchResults({ from, to, max_awake }) {
         <div className="grid grid-cols-3 grid-flow-col gap-16">
           {packages.map((pkg) => {
             return (
-              <div className="border border-gray-400 rounded-sm p-3 bg-black/50 items-center">
+              <div className="border border-gray-400 rounded-sm p-3 bg-black/60 items-center">
                 <table className="h-full">
                   <tr>
                     <td valign="top">
