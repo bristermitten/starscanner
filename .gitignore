@@ -6,8 +6,9 @@
 /.react-router/
 /build/
 
- 
+
 # Python
 .venv
 
 .vscode
+.idea
