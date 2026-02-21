@@ -1,3 +1,4 @@
+import { searchPlanetsPlanetsGet } from "~/client/gen";
 import type { Planet } from "../types";
 
 type PlanetPageProps = {

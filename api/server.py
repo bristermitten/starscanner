@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from scanner import galactic_distance, get_planets
+from fastapi.routing import APIRoute
 
 app = FastAPI()
 app.add_middleware(
@@ -14,6 +15,20 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+def use_route_names_as_operation_ids(app: FastAPI) -> None:
+    """
+    Simplify operation IDs so that generated API clients have simpler function
+    names.
+
+    Should be called only after all routes have been added.
+    """
+    for route in app.routes:
+        if isinstance(route, APIRoute):
+            route.operation_id = route.name  # in this case, 'read_items'
+
+
+
 
 class PlanetQuery(BaseModel):
     hostname: str | None = None
@@ -42,3 +57,6 @@ class DistanceRequest(BaseModel):
 def compute_distance(data: DistanceRequest):
     d = galactic_distance(data.source, data.dest)
     return {"distance_ly": float(d)}
+
+
+use_route_names_as_operation_ids(app)

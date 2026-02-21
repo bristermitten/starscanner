@@ -12,3 +12,6 @@
 
 .vscode
 .idea
+
+# generated code
+app/client/gen/**
