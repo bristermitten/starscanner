@@ -15,7 +15,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
 class PlanetQuery(BaseModel):
     hostname: str | None = None
     pl_rade: tuple[float, float] | None = None
@@ -23,7 +22,7 @@ class PlanetQuery(BaseModel):
     pl_eqt: tuple[float, float] | None = None
 
 
-@app.post("/planets")
+@app.get("/planets")
 def search_planets(query: PlanetQuery):
     df = get_planets(
         hostname=query.hostname,
@@ -39,7 +38,7 @@ class DistanceRequest(BaseModel):
     dest: dict
 
 
-@app.post("/distance")
+@app.get("/distance")
 def compute_distance(data: DistanceRequest):
     d = galactic_distance(data.source, data.dest)
     return {"distance_ly": float(d)}
