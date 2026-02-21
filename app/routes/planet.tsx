@@ -1,7 +1,7 @@
 import { type Planet, type PlanetQuery, searchPlanets } from "~/client/gen";
-import { client } from "~/client/gen/client.gen";
 import { PlanetPage } from "~/welcome/planetPage";
 import type { Route } from "./+types/planet";
+import { UnservicedPlanetPage } from "~/welcome/UnservicedPlanetPage";
 
 const PSC_TO_LY = 3.26156;
 const K_TO_C = -273.15;
@@ -37,24 +37,26 @@ export async function getPlanet(planetQuery: PlanetQuery): Promise<Planet[]> {
 	return response.data;
 }
 
-export async function loader({ params }: Route.LoaderArgs): Promise<Planet> {
-	const { data, error } =await searchPlanets({
+export async function loader({ params }: Route.LoaderArgs): Promise<Planet | undefined> {
+	const { data, error } = await searchPlanets({
 		body: {
-			pl_name: params.planetId,
+			pl_name: params.name,
 		},
 	});
 	if (error) {
 		console.error(error);
-		return TEST_PLANET;
+		return undefined;
 	}
-	if (data.length === 0) {
-		return TEST_PLANET;
+	if (data === undefined || data.length === 0) {
+		return undefined;
 	}
-	return TEST_PLANET;
+	return data[0];
 }
 
 export default function Component({ loaderData }: Route.ComponentProps) {
-	console.log(loaderData);
+	if (loaderData === undefined) {
+		return <UnservicedPlanetPage/>;
+	}
 	return <PlanetPage planet={loaderData} />;
 }
 
