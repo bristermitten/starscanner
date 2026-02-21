@@ -3,10 +3,9 @@ import math
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field
 from scanner import galactic_distance, get_planets
-from fastapi.routing import APIRoute
-
 from server_types import DistanceRequest, DistanceResponse, Planet, PlanetQuery
 
 logging.basicConfig(level=logging.INFO)
@@ -17,12 +16,13 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:3000",
-        "https://spacescanner.murrax.dev",
+        "https://starscanner.murrax.dev",
         "https://spacescanner.murraygrov.es",
     ],
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 def use_route_names_as_operation_ids(app: FastAPI) -> None:
     """
@@ -34,7 +34,6 @@ def use_route_names_as_operation_ids(app: FastAPI) -> None:
     for route in app.routes:
         if isinstance(route, APIRoute):
             route.operation_id = route.name
-
 
 
 @app.post("/planets", response_model=list[Planet])
@@ -50,7 +49,8 @@ def search_planets(query: PlanetQuery) -> list[Planet]:
             if isinstance(value, float) and math.isnan(value):
                 record[key] = None
     logger.info("Returning %d planets", len(records))
-    return [Planet(**row) for row in records] # type: ignore[arg-type]
+    return [Planet(**row) for row in records]  # type: ignore[arg-type]
+
 
 @app.post("/distance")
 def compute_distance(data: DistanceRequest) -> DistanceResponse:
@@ -58,5 +58,6 @@ def compute_distance(data: DistanceRequest) -> DistanceResponse:
     d = galactic_distance(data.source, data.dest)
     logger.info("Distance: %.2f ly", float(d))
     return DistanceResponse(distance_ly=float(d))
+
 
 use_route_names_as_operation_ids(app)
