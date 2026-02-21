@@ -43,5 +43,4 @@ def compute_distance(data: DistanceRequest) -> DistanceResponse:
     d = galactic_distance(data.source, data.dest)
     return DistanceResponse(distance_ly=float(d))
 
-
 use_route_names_as_operation_ids(app)
