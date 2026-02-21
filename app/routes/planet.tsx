@@ -1,8 +1,7 @@
 import { type Planet, type PlanetQuery, searchPlanets } from "~/client/gen";
-
+import { client } from "~/client/gen/client.gen";
 import { PlanetPage } from "~/welcome/planetPage";
 import type { Route } from "./+types/planet";
-import {client} from "~/client/gen/client.gen";
 
 export function meta({}: Route.MetaArgs) {
 	return [
@@ -10,7 +9,6 @@ export function meta({}: Route.MetaArgs) {
 		{ name: "description", content: "Explore planet information." },
 	];
 }
-
 
 export async function getPlanet(planetQuery: PlanetQuery): Promise<Planet[]> {
 	const response = await searchPlanets({
@@ -23,14 +21,14 @@ export async function getPlanet(planetQuery: PlanetQuery): Promise<Planet[]> {
 }
 
 export async function loader({ params }: Route.LoaderArgs): Promise<Planet> {
-	console.log(client.baseURL)
-	const { data, error } =await searchPlanets({
+	console.log(client.baseURL);
+	const { data, error } = await searchPlanets({
 		body: {
-			pl_name: params.planetId
-		}
-	})
+			pl_name: params.planetId,
+		},
+	});
 	if (error) {
-		console.error(error)
+		console.error(error);
 		throw new Error("Failed to fetch planet", { cause: error });
 	}
 	if (data.length === 0) {
@@ -40,6 +38,6 @@ export async function loader({ params }: Route.LoaderArgs): Promise<Planet> {
 }
 
 export default function Component({ loaderData }: Route.ComponentProps) {
-	console.log(loaderData)
+	console.log(loaderData);
 	return <PlanetPage planet={loaderData} />;
 }
