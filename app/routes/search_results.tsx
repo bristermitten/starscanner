@@ -38,51 +38,82 @@ export default function SearchResults() {
       <div style={{ flex: 1 }}>
         <Header />
       </div>
-      <div className="flex-1 mx-auto my-10">
+      <div className="flex-1 mx-auto my-1">
         <SearchSummary />
       </div>
-      <div className="flex-5 border border-white rounded-xl w-[50dvw] ml-auto mr-auto mb-15 p-5 bg-black/10 backdrop-blur-[6px]">
-        <div className="flex flex-col gap-5">
-          {tickets.map((ticket) => {
-            return (
-              <div
-                className="border border-gray-400 rounded-sm p-3 bg-black/60 items-center flex"
-                key={ticket.airline}
-              >
-                <span className="flex-1">{ticket.airline}</span>
-                <div className="flex-2 items-center flex">
-                  <span>
-                    <p>{moment(new Date()).format("DD/MM/YYYY")}</p>
-                    <p>{fakeAirport(from)}</p>
-                  </span>
-                  <span className="inline-block mx-2">
-                    <span className="mx-10">{ticket.duration} years</span>
-                    <div className="flex flex-row items-center">
-                      <div className="flex-10 border border-white border-dashed inline w-5 h-min mr-1"></div>
-                      <img src="/spaceship.svg" className="invert inline h-4" />
-                    </div>
-                    <span>&nbsp;</span>
-                  </span>
-                  <span>
-                    <p>
-                      {moment(new Date())
-                        .add(moment.duration(ticket.duration, "years"))
-                        .format("DD/MM/YYYY")}
+      <div className="flex-5 flex flex-row gap-5 mb-15 px-[2.5dvw]">
+        <div className="flex-3"></div>
+        <div className="flex-6 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px]">
+          <div className="flex flex-col gap-5">
+            {tickets.map((ticket) => {
+              return (
+                <div
+                  className="border border-gray-400 rounded-sm p-3 bg-black/60 items-center flex"
+                  key={ticket.airline}
+                >
+                  <span className="flex-1">{ticket.airline}</span>
+                  <div className="flex-2 items-center flex">
+                    <span>
+                      <p>{moment(new Date()).format("DD/MM/YYYY")}</p>
+                      <p>{fakeAirport(from)}</p>
+                    </span>
+                    <span className="inline-block mx-2">
+                      <span className="mx-10">{ticket.duration} years</span>
+                      <div className="flex flex-row items-center">
+                        <div className="flex-10 border border-white border-dashed inline w-5 h-min mr-1"></div>
+                        <img
+                          src="/spaceship.svg"
+                          className="invert inline h-4"
+                        />
+                      </div>
+                      <span>&nbsp;</span>
+                    </span>
+                    <span>
+                      <p>
+                        {moment(new Date())
+                          .add(moment.duration(ticket.duration, "years"))
+                          .format("DD/MM/YYYY")}
+                      </p>
+                      <p>{fakeAirport(to)}</p>
+                    </span>
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-center mb-1">
+                      ₰{ticket.price.toLocaleString()}
                     </p>
-                    <p>{fakeAirport(to)}</p>
-                  </span>
-                </div>
-                <div className="flex-1">
-                  <p className="text-center mb-1">
-                    ₰{ticket.price.toLocaleString()}
-                  </p>
-                  <div className="border border-gray-400 rounded-3xl py-1 px-3 bg-indigo-600 font-bold mt-auto mb-0 w-fit mx-auto">
-                    Buy
+                    <div className="border border-gray-400 rounded-xl py-1 px-3 bg-indigo-600 font-bold mt-auto mb-0 w-fit mx-auto hover:bg-indigo-700">
+                      Buy
+                    </div>
                   </div>
                 </div>
+              );
+            })}
+          </div>
+        </div>
+        <div className="flex-3 grid gap-y-5 h-fit">
+          <div className="flex-1 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px] h-fit">
+            <h2 className="text-lg font-bold">
+              Found flights? Now find a hotel
+            </h2>
+            <p>
+              Get results from all the top hotel sites right here on
+              Starscanner.
+            </p>
+            <button className="border border-gray-400 rounded-xl py-1 px-3 bg-indigo-600 font-bold mt-5 w-fit mx-auto hover:bg-indigo-700">
+              Explore hotels
+            </button>
+          </div>
+          <div className="flex-1 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px] h-fit">
+            <h2 className="font-bold text-lg">Rover hire in {to}</h2>
+            <p>Don't stop at flights - find deals on wheels, too.</p>
+            <div className="rounded-md bg-indigo-600 relative w-full min-h-fit p-3 mt-5 hover:bg-indigo-700">
+              <img src="/rover.webp" className="w-3/5 object-cover" />
+              <div className="text-right float-right absolute right-3 top-3">
+                <p className="">Rover hire from</p>
+                <p className="text-sm">₰200 per day</p>
               </div>
-            );
-          })}
+            </div>
+          </div>
         </div>
       </div>
     </div>

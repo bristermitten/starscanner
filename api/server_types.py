@@ -30,6 +30,24 @@ class Planet(BaseModel):
       sy_dist: float | None = Field(None, description="Distance from the Sun in parsecs")
 
 
+class JourneyQuery(BaseModel):
+    source_planet: str = Field(description="Planet you wish to travel from")
+    destination_planet: str = Field(description="Planet you wish to travel to")
+    distance: float = Field(description="Distance between the two planets")
+    cryo: bool = Field(description="Whether or not the customer want to be cryogenically suspended")
+
+class Journey(BaseModel):
+     source_planet: str = Field(description="Planet you wish to travel from")
+     destination_planet: str = Field(description="Planet you wish to travel to")
+     airline: str = Field(description="Airline providing the service")
+     airline_markup: float = Field(description="The markup the airline applies to the final cost")
+     transport: str = Field(description="The method of transport")
+     final_cost: float = Field(description="The cost to travel to this planet")
+     time_taken: float = Field(description="Time in years taken to get to destination planet")
+     maintenance: float = Field(description="The maintenance cost per year of voyage for this vehicle")                
+     living_cost: float = Field(description="The living cost per year of voyage for this vehicle")
+     insurance: float = Field(description="The cost of insurance for travelling in this vehicle")
+
 class GalacticCoord(BaseModel):
     """Galactic coordinates of a celestial object."""
     glon: float = Field(description="Galactic longitude in degrees")

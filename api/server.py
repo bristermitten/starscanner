@@ -6,7 +6,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field
 from scanner import galactic_distance, get_planets
-from server_types import DistanceRequest, DistanceResponse, Planet, PlanetQuery
+from planner import get_journeys
+
+from server_types import DistanceRequest, DistanceResponse, Planet, PlanetQuery, Journey, JourneyQuery
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -51,6 +53,16 @@ def search_planets(query: PlanetQuery) -> list[Planet]:
     logger.info("Returning %d planets", len(records))
     return [Planet(**row) for row in records]  # type: ignore[arg-type]
 
+@app.post("/planner", response_model=list[Journey])
+def search_journeys(query: JourneyQuery) -> list[Journey]:
+    logger.info("Searching journeys with query: %s", query.model_dump(exclude_none=True))
+    df = get_journeys(query)
+    if df is None:
+        logger.info("No results found")
+        return []
+    records = df.to_dict(orient="records")
+    logger.info("Returning %d journeys", len(records))
+    return [Journey(**row) for row in records]
 
 @app.post("/distance")
 def compute_distance(data: DistanceRequest) -> DistanceResponse:
