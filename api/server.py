@@ -6,7 +6,11 @@ from scanner import galactic_distance, get_planets
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "https://spacescanner.murrax.dev"],
+    allow_origins=[
+        "http://localhost:3000",
+        "https://spacescanner.murrax.dev",
+        "https://spacescanner.murraygrov.es",
+    ],
     allow_methods=["*"],
     allow_headers=["*"],
 )
