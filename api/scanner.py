@@ -55,6 +55,7 @@ def get_planets(pl_name=None,
     :param tuple st_age: The age of the host star, given in Giga years.
     """
     conditions = []
+
     args = locals()
     for key in args.keys():
         value = args[key]
@@ -65,18 +66,21 @@ def get_planets(pl_name=None,
                 conditions.append(f"{key} BETWEEN {value[0]} AND {value[1]}")
             elif type(value) == int:
                 conditions.append(f"{key} = {value}")
-    conditions = " AND ".join(conditions)
-    query = f"""
-    SELECT 
-        pl_name, hostname, pl_orbper, pl_rade, pl_masse, pl_eqt, glat, glon, sy_dist
-    FROM 
-        ps
-    WHERE
-        {conditions}
-    """
+    if len(conditions) == 0:
+        return None
+    else: 
+        conditions = " AND ".join(conditions)
+        query = f"""
+        SELECT 
+            pl_name, hostname, pl_orbper, pl_rade, pl_masse, pl_eqt, glat, glon, sy_dist
+        FROM 
+            ps
+        WHERE
+            {conditions}
+        """
     results = service.search(query)
     table = results.to_table()
     df = table.to_pandas()
     return df
 
-
+get_planets()
