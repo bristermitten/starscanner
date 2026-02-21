@@ -20,18 +20,18 @@ def travel_costs(distance, transport, airline_modifier, cryo_status):
         cost = transport["living_cost"] * time_taken + \
         transport["maintenance"] * time_taken + \
         transport["insurance"] * time_taken
-    return cost * airline_modifier, time_taken, transport["living_cost"]
+    return cost * airline_modifier, time_taken
 
 def get_journeys(query : JourneyQuery | None = None):
-    unpacked = query.model_dump(exclude_none=True).items()
+    unpacked = query.model_dump(exclude_none=True)
     source_planet = unpacked["source_planet"]
     destination_planet = unpacked["destination_planet"]
     distance = unpacked["distance"]
     cryo = unpacked["cryo"]
-    transports = {"Explorer 19 Shuttle": {"velocity": 16.5, "maintenance": 10000, "living_cost": 1000, "insurance": 5000}, 
-                 "Turing Speeder": {"velocity": 150.0, "maintenance": 15000, "living_cost": 1500, "insurance": 3000}, 
-                 "VX-A3 Slingshot": {"velocity": 700.0, "maintenance": 25000, "living_cost": 700, "insurance": 2000}, 
-                 "Deep Space 10 Fusion Shuttle": {"velocity": 5000.0, "maintenance":60000, "living_cost": 4000, "insurance": 1000},
+    transports = {"Explorer 19 Shuttle": {"velocity": 16.5, "maintenance": 100, "living_cost": 50, "insurance": 5000}, 
+                 "Turing Speeder": {"velocity": 150.0, "maintenance": 800, "living_cost": 270, "insurance": 3000}, 
+                 "VX-A3 Slingshot": {"velocity": 700.0, "maintenance": 2500, "living_cost": 700, "insurance": 2000}, 
+                 "Deep Space 10 Fusion Shuttle": {"velocity": 5000.0, "maintenance":6000, "living_cost": 2000, "insurance": 1000},
                  "Gen 1 Warper": {"velocity": 2e5, "maintenance": 150000, "living_cost": 1000, "insurance": 10000}}
     airlines = {"SolarFlairways": 1.0 , 
             "Galactinomical": 0.6, 
