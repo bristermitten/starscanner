@@ -1,17 +1,30 @@
 import pyvo as vo
 import pandas as pd
+import numpy as np
 
 base_url = "https://exoplanetarchive.ipac.caltech.edu/TAP"
 service = vo.dal.TAPService(base_url)
 
+PSC_TO_LY = 3.26156
+K_TO_C = -273.15
+
+def galactic_to_cartesian(l, b, d):
+    x = d * np.cos(b) * np.cos(l)
+    y = d * np.cos(b) * np.sin(l)
+    z = d * np.sin(b)
+    return x, y, z
+
 def galactic_distance(source, dest):
     """
-    Compute the galactic distance between two celestial objects.
+    Compute the galactic distance between two celestial objects in lightyears.
     
-    :param source: The source object.
-    :param dest: The destination object.
+    :param tuple source: The source object's galactic coordinates.
+    :param tuple dest: The destination object's galactic coordinates.
     """
-    pass
+    x_s, y_s, z_s = galactic_to_cartesian(source["glon"], source["glat"], source["sy_dist"])
+    x_d, y_d, z_d = galactic_to_cartesian(dest["glon"], dest["glat"], dest["sy_dist"])
+    d = np.sqrt((x_s - x_d)**2 + (y_s - y_d)**2 + (z_s - z_d)**2)
+    return d * PSC_TO_LY
 
 def get_planets(pl_name=None, 
                 hostname=None, 
@@ -55,17 +68,15 @@ def get_planets(pl_name=None,
     conditions = " AND ".join(conditions)
     query = f"""
     SELECT 
-        pl_name, hostname, pl_orbper, pl_rade, pl_masse, pl_eqt
+        pl_name, hostname, pl_orbper, pl_rade, pl_masse, pl_eqt, glat, glon, sy_dist
     FROM 
         ps
     WHERE
         {conditions}
     """
-    print(query)
     results = service.search(query)
     table = results.to_table()
     df = table.to_pandas()
     return df
-
 
 
