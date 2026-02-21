@@ -315,27 +315,26 @@ export const ExplorePage: React.FC = () => {
 	return (
 		<BlurredItem>
 			<Fieldset>
-				<Legend className="text-white font-semibold text-lg mb-1">
-					What are you looking for?
-				</Legend>
-				<p className="text-xs text-gray-400 mb-2">
-					Pick any options within a category to include them. Results must match
-					at least one pick from each category you use.
-				</p>
-
-				{/* Tagline area */}
-				<div className="min-h-8 mb-4">
-					{taglines.length > 0 && (
-						<p className="text-sm italic text-purple-300">
-							{taglines[0].text}
-							{taglines[0].sub && (
-								<span className="text-gray-400 ml-2"> {taglines[0].sub}</span>
-							)}
-						</p>
-					)}
+				<div className="flex items-baseline gap-3 mb-2">
+					<Legend className="text-white font-semibold text-sm">
+						What are you looking for?
+					</Legend>
+					<p className="text-xs text-gray-500">
+						Pick options to filter. Results match at least one per category.
+					</p>
 				</div>
 
-				<div className="grid grid-cols-2 gap-x-8 gap-y-6">
+				{/* Tagline area — compact */}
+				{taglines.length > 0 && (
+					<p className="text-xs italic text-purple-300/80 mb-3">
+						{taglines[0].text}
+						{taglines[0].sub && (
+							<span className="text-gray-500 ml-1.5">{taglines[0].sub}</span>
+						)}
+					</p>
+				)}
+
+				<div className="grid grid-cols-2 gap-x-8 gap-y-5">
 					{/* Star Colour */}
 					<div className="space-y-2">
 						<SectionLabel>Star Colour</SectionLabel>
@@ -348,11 +347,10 @@ export const ExplorePage: React.FC = () => {
 										type="button"
 										onClick={() => toggle(starTypes, star.key, setStarTypes)}
 										className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all text-sm
-										${
-											active
+										${active
 												? `${star.border} bg-white/15 shadow-md ${star.glow}`
 												: "border-white/20 bg-white/5 hover:bg-white/10"
-										}`}
+											}`}
 									>
 										<span className={`w-3 h-3 rounded-full ${star.color}`} />
 										<span className="text-white">{star.label}</span>
