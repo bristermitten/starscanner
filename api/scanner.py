@@ -61,10 +61,16 @@ def get_planets(query : PlanetQuery | None = None) -> pd.DataFrame | None:
               conditions.append(f"{key} BETWEEN {value[0]} AND {value[1]}")
           elif isinstance(value, int):
               conditions.append(f"{key} = {value}")
+
+    columns = "pl_name, hostname, pl_letter, discoverymethod, disc_year, disc_facility," \
+    "pl_rade, pl_masse, pl_dens, pl_eqt, pl_orbper, pl_orbsmax, pl_orbeccen, pl_orbincl" \
+    "st_teff, st_rad, st_mass, st_age, st_spectype, st_lum" \
+    "sy_snum, sy_pnum, sy_dist, glat, glon, ra, dec" \
+    "cb_flag"
     if len(conditions) == 0:
-        query = """
+        query_str = f"""
         SELECT
-            TOP 10 *
+            TOP 10 {columns}
         FROM
             pscomppars
         """
@@ -72,7 +78,7 @@ def get_planets(query : PlanetQuery | None = None) -> pd.DataFrame | None:
         conditions = " AND ".join(conditions)
         query_str = f"""
         SELECT
-            *
+            {columns}
         FROM
             pscomppars
         WHERE
