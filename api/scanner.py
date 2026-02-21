@@ -31,6 +31,82 @@ def get_gravity(planet):
     R = planet["pl_rade"] * EARTH_RADIUS
     return (M * G) / R**2 
 
+
+def explain_planet(features: dict | pd.Series) -> str:
+    """Build an interesting, human-readable explanation from planet features."""
+    data = dict(features)
+
+    pl_name = data.get("pl_name") or "This world"
+    hostname = data.get("hostname")
+    pl_orbper = data.get("pl_orbper")
+    pl_rade = data.get("pl_rade")
+    pl_masse = data.get("pl_masse")
+    pl_eqt = data.get("pl_eqt")
+    sy_dist = data.get("sy_dist")
+
+    if data.get("gravity") is not None:
+        gravity = data.get("gravity")
+    elif pl_masse is not None and pl_rade is not None and pl_rade != 0:
+        gravity = get_gravity({"pl_masse": pl_masse, "pl_rade": pl_rade})
+    else:
+        gravity = None
+
+    if pl_eqt is None:
+        climate = "its climate is still a mystery"
+    elif pl_eqt < 180:
+        climate = "a deep-frozen world where ices likely dominate"
+    elif pl_eqt < 260:
+        climate = "a cold world that may resemble an extreme winter planet"
+    elif pl_eqt < 330:
+        climate = "in a temperate range (at least by equilibrium-temperature standards)"
+    elif pl_eqt < 700:
+        climate = "a hot world, likely battered by intense stellar heating"
+    else:
+        climate = "an ultra-hot world with extreme atmospheric conditions"
+
+    if pl_rade is None:
+        size_class = "unknown-size"
+    elif pl_rade < 0.8:
+        size_class = "sub-Earth"
+    elif pl_rade < 1.25:
+        size_class = "Earth-sized"
+    elif pl_rade < 2.0:
+        size_class = "super-Earth"
+    elif pl_rade < 6.0:
+        size_class = "Neptune-like"
+    else:
+        size_class = "gas giant"
+
+    if pl_orbper is None:
+        orbit_desc = "its orbital period is unknown"
+    elif pl_orbper < 10:
+        orbit_desc = f"it races around its star in just {pl_orbper:.1f} days"
+    elif pl_orbper < 100:
+        orbit_desc = f"it completes a year in {pl_orbper:.1f} days"
+    else:
+        orbit_desc = f"its long year lasts about {pl_orbper:.1f} days"
+
+    details = []
+    if pl_rade is not None:
+        details.append(f"radius: {pl_rade:.2f} R⊕")
+    if pl_masse is not None:
+        details.append(f"mass: {pl_masse:.2f} M⊕")
+    if gravity is not None:
+        details.append(f"surface gravity: {gravity:.2f} m/s²")
+    if pl_eqt is not None:
+        details.append(f"equilibrium temperature: {pl_eqt:.1f} K ({pl_eqt + K_TO_C:.1f} °C)")
+    if sy_dist is not None:
+        details.append(f"distance from Earth: {sy_dist * PSC_TO_LY:.1f} ly")
+
+    host_text = f"orbiting {hostname}" if hostname else "orbiting its host star"
+    details_text = "; ".join(details) if details else "no detailed physical measurements yet"
+
+    return (
+        f"{pl_name} is a {size_class} exoplanet {host_text}. "
+        f"Based on current data, {orbit_desc}, and {climate}. "
+        f"Key stats: {details_text}."
+    )
+
 def get_planets(query : PlanetQuery | None = None) -> pd.DataFrame | None:
     """
     Returns all planets that satisfy the given keyword arguments. All tuple keywords are the respective minimum and maximum
@@ -58,7 +134,7 @@ def get_planets(query : PlanetQuery | None = None) -> pd.DataFrame | None:
           elif isinstance(value, int):
               conditions.append(f"{key} = {value}")
     if len(conditions) == 0:
-        query = """
+        query_str = """
         SELECT
             TOP 10 *
         FROM
@@ -79,3 +155,10 @@ def get_planets(query : PlanetQuery | None = None) -> pd.DataFrame | None:
     df = table.to_pandas()
     df["gravity"] = df.apply(get_gravity, axis=1)
     return df
+
+def get_description(query: PlanetQuery | None = None) -> str:
+    """Fetch planets from the archive and explain the first match."""
+    planet_info = get_planets(query)
+    if planet_info is None or planet_info.empty:
+        return "No matching planets found for the provided features."
+    return explain_planet(planet_info.iloc[0])
