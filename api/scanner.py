@@ -176,4 +176,3 @@ def get_description(query: PlanetQuery | None = None) -> str:
         return "No matching planets found for the provided features."
     return explain_planet(planet_info.iloc[0])
 
-get_planets()
