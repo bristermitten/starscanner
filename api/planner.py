@@ -11,22 +11,16 @@ def travel_time(distance, velocity):
     return time_taken
 
 def travel_costs(distance, transport, airline_modifier, cryo_status):
-    transports = {"Explorer 19 Shuttle": {"velocity": 16.5, "maintenance": 0.0, "living_cost": 0.0, "insurance": 0.0}, 
-                 "Turing Speeder": {"velocity": 150.0, "maintenance": 0.0, "living_cost": 0.0, "insurance": 0.0}, 
-                 "VX-A3 Slingshot": {"velocity": 700.0}, 
-                 "Deep Space 10 Fusion Shuttle": {"velocity": 5000.0, "maintenance": 0.0, "living_cost": 0.0, "insurance": 0.0},
-                 "Gen 1 Warper": {"velocity": 2e5, "maintenance": 0.0, "living_cost": 0.0, "insurance": 0.0}}
-    selected_transport = transports[transport]
-    time_taken = travel_time(distance, selected_transport["velocity"])
+    time_taken = travel_time(distance, transport["velocity"])
     if cryo_status:
-        cost = selected_transport["maintenance"] * time_taken + \
-               selected_transport["insurance"] * time_taken + \
+        cost = transport["maintenance"] * time_taken + \
+               transport["insurance"] * time_taken + \
                CRYO_COST * time_taken
     else:
-        cost = selected_transport["living_cost"] * time_taken + \
-        selected_transport["maintenance"] * time_taken + \
-        selected_transport["insurance"] * time_taken
-    return cost * airline_modifier, time_taken, selected_transport["living_cost"]
+        cost = transport["living_cost"] * time_taken + \
+        transport["maintenance"] * time_taken + \
+        transport["insurance"] * time_taken
+    return cost * airline_modifier, time_taken, transport["living_cost"]
 
 def get_journeys(query : JourneyQuery | None = None):
     unpacked = query.model_dump(exclude_none=True).items()
