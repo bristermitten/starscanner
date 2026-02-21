@@ -146,7 +146,7 @@ def get_planets(query : PlanetQuery | None = None) -> pd.DataFrame | None:
         "cb_flag",
     ])
     if len(conditions) == 0:
-        query_str_str = f"""
+        query_str = f"""
         SELECT
             TOP 10 {columns}
         FROM
