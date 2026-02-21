@@ -1,7 +1,6 @@
-import { client } from "app/client/gen/client.gen";
+import type { CreateClientConfig } from './gen/client.gen';
 
-client.setConfig({
-	baseURL: "https://spacescanner.murraygrov.es/api/",
+export const createClientConfig: CreateClientConfig = (config) => ({
+    ...config,
+    baseURL: 'https://spacescanner.murraygrov.es/api/',
 });
-
-export default client;

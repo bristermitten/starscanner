@@ -23,11 +23,15 @@
 		"rules": {
 			"recommended": true,
 			"correctness": {
-				"noEmptyPattern": "off"
+				"noEmptyPattern": "off",
+				"noNextAsyncClientComponent": "error"
 			},
 			"a11y": {
 				"noSvgWithoutTitle": "off"
 			}
+		},
+		"domains": {
+			"react": "recommended"
 		}
 	},
 	"javascript": {

@@ -3,7 +3,7 @@ import Header from "~/components/Header";
 import { SearchBar } from "~/components/SearchBar";
 
 export default function SearchResults({ from, to, max_awake }) {
-  let [packages, setPackages] = useState([
+  const [packages, setPackages] = useState([
     { name: "Budget", description: "Won't cost you an arm *and* a leg" },
     { name: "Sightseer", description: "Take in the sights of the galaxy" },
     {

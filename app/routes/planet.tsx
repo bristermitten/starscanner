@@ -1,9 +1,8 @@
-// provides type safety/inference
-
 import { type Planet, type PlanetQuery, searchPlanets } from "~/client/gen";
 
-import { PlanetPage } from "../welcome/planetPage";
+import { PlanetPage } from "~/welcome/planetPage";
 import type { Route } from "./+types/planet";
+import {client} from "~/client/gen/client.gen";
 
 export function meta({}: Route.MetaArgs) {
 	return [
@@ -12,8 +11,7 @@ export function meta({}: Route.MetaArgs) {
 	];
 }
 
-// Send a POST request to create a new user, which takes a `User` object
-// as the parameter and returns a void promise (since we won't be using the result)
+
 export async function getPlanet(planetQuery: PlanetQuery): Promise<Planet[]> {
 	const response = await searchPlanets({
 		body: planetQuery,
@@ -25,12 +23,23 @@ export async function getPlanet(planetQuery: PlanetQuery): Promise<Planet[]> {
 }
 
 export async function loader({ params }: Route.LoaderArgs): Promise<Planet> {
-	const response = await fetch("https://spacescanner.murraygrov.es/api/earth");
-	console.log(response);
-	const result = (await response.json()) as Planet;
-	return result;
+	console.log(client.baseURL)
+	const { data, error } =await searchPlanets({
+		body: {
+			pl_name: params.planetId
+		}
+	})
+	if (error) {
+		console.error(error)
+		throw new Error("Failed to fetch planet", { cause: error });
+	}
+	if (data.length === 0) {
+		throw new Error("Planet not found");
+	}
+	return data[0];
 }
 
 export default function Component({ loaderData }: Route.ComponentProps) {
+	console.log(loaderData)
 	return <PlanetPage planet={loaderData} />;
 }
