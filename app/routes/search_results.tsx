@@ -317,9 +317,14 @@ export default function SearchResults({ loaderData }: Route.ComponentProps) {
 							return (
 								<div
 									className="border border-gray-400 rounded-sm p-3 bg-black/60 items-center flex"
-									key={ticket.final_cost}
+									key={`${ticket.airline}-${ticket.final_cost}-${ticket.transport}`}
 								>
-									<span className="flex-1">{ticket.airline}</span>
+									<span className="flex-1">
+										<p>{ticket.airline}</p>
+										<p className="text-sm">
+											<i>{ticket.transport}</i>
+										</p>
+									</span>
 									<div className="flex-2 items-center flex">
 										<span>
 											{/*<p>{moment(new Date()).format("DD/MM/YYYY")}</p>*/}

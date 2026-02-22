@@ -150,7 +150,7 @@ def explain_planet(features: Planet) -> str:
     return (
         f"{pl_name} is a {size_class} exoplanet{host_text}. "
         f"\n{orbit_desc}.\nPrepare yourself {climate}"
-        f"\nImportant information for prospective travelers:\n{details_text}"
+        f"\n**Important information for prospective travelers**:\n{details_text}"
     )
 
 
