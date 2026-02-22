@@ -9,7 +9,7 @@ import {
 	getTempZone,
 } from "~/lib/classifications";
 
-export const PlanetBox = ({ planet }: { planet: Planet }) => {
+export const PlanetBox = ({ planet, homePlanet }: { planet: Planet, homePlanet?: string | null }) => {
 	const { ref, shouldLoad } = useLazyLoad();
 
 	const { data: descriptionLines = [], isLoading } = usePlanetDescription(
@@ -20,8 +20,12 @@ export const PlanetBox = ({ planet }: { planet: Planet }) => {
 	const tempZone = getTempZone(planet.pl_eqt);
 	const systemLabel = getSystemLabel(planet.sy_snum);
 
+	const linkTo = homePlanet 
+		? `/planet/${planet.pl_name}?homePlanet=${encodeURIComponent(homePlanet)}`
+		: `/planet/${planet.pl_name}`;
+
 	return (
-		<Link to={`/planet/${planet.pl_name}`} type="button">
+		<Link to={linkTo} type="button">
 			<div
 				ref={ref}
 				className="w-full max-w-2xl rounded-2xl border border-white/20 bg-black/30 backdrop-blur-md px-7 py-6 shadow-lg mx-2 my-4"

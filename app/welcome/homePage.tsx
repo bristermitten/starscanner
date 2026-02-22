@@ -13,6 +13,9 @@ export function HomePage() {
     if (isExploreMode) {
       const query = search.exploreQuery ?? {};
       const params = new URLSearchParams();
+      if (search.homePlanet) {
+        params.set("homePlanet", search.homePlanet);
+      }
       for (const [key, value] of Object.entries(query)) {
         if (value != null) {
           if (Array.isArray(value)) {
