@@ -285,14 +285,14 @@ export default function SearchResults() {
                     </span>
                   </div>
                   <div className="flex-1">
-                    <p className="text-center mb-1">
+                    <p className="text-right mb-1">
                       ₰
                       {ticket.final_cost.toLocaleString("en", {
                         maximumFractionDigits: 0,
                       })}
                     </p>
-                    <div className="border border-gray-400 rounded-xl py-1 px-3 bg-indigo-600 font-bold mt-auto mb-0 w-fit mx-auto hover:bg-indigo-700">
-                      Buy
+                    <div className="border border-gray-400 rounded-xl py-1 px-3 bg-indigo-600 font-bold mt-auto mb-0 w-fit  mr-0  ml-auto self-end hover:bg-indigo-700">
+                      <span>Buy</span>
                     </div>
                   </div>
                 </div>
