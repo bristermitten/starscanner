@@ -76,19 +76,23 @@ function parseQueryParams(url: URL): PlanetQuery {
 	return query;
 }
 
-export async function loader({ request }: Route.LoaderArgs): Promise<Planet[]> {
+export async function loader({ request }: Route.LoaderArgs): Promise<{
+	planets: Planet[];
+	homePlanet: string | null;
+}> {
 	const url = new URL(request.url);
 	const query = parseQueryParams(url);
+	const homePlanet = url.searchParams.get("homePlanet");
 	const { data, error } = await searchPlanets({ query });
 	if (error) {
 		console.error(error);
-		return [];
+		return { planets: [], homePlanet };
 	}
-	return data ?? [];
+	return { planets: data ?? [], homePlanet };
 }
 
 export default function Explore({ loaderData }: Route.ComponentProps) {
-	const planets = loaderData;
+	const { planets, homePlanet } = loaderData;
 
 	return (
 		<div className="w-full">
@@ -116,7 +120,11 @@ export default function Explore({ loaderData }: Route.ComponentProps) {
 			{planets.length > 0 ? (
 				<div className="grid grid-cols-2 gap-4 px-4">
 					{planets.map((planet, index) => (
-						<PlanetBox key={`${planet.pl_name}-${index}`} planet={planet} />
+						<PlanetBox
+							key={`${planet.pl_name}-${index}`}
+							planet={planet}
+							homePlanet={homePlanet}
+						/>
 					))}
 				</div>
 			) : (

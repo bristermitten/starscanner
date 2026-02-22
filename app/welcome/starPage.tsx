@@ -112,11 +112,9 @@ export function StarPage({ star, planets, companions = [] }: StarPageProps) {
 						<h3 className="text-xl font-semibold uppercase tracking-wider text-gray-200 mb-4">
 							Description
 						</h3>
-						<p className="text-lg leading-relaxed text-gray-100">
-							{isLoading
-								? "Loading Description..."
-								: description.map((line) => line)}
-						</p>
+						<div className="text-lg leading-relaxed text-gray-100">
+							{isLoading ? "Loading Description..." : description}
+						</div>
 					</div>
 
 					{companions.length > 0 && (

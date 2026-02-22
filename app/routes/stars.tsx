@@ -6,9 +6,10 @@ import Header from "~/components/Header";
 import { StarBox } from "~/components/StarBox";
 import type { Route } from "./+types/stars";
 
-export async function loader({
-	params,
-}: Route.LoaderArgs): Promise<{ stars?: Star[]; error?: string }> {
+export async function loader({}: Route.LoaderArgs): Promise<{
+	stars?: Star[];
+	error?: string;
+}> {
 	const { data, error } = await searchStars({
 		query: {},
 	});

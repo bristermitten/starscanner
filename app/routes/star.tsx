@@ -51,7 +51,7 @@ export async function loader({
 					s.hostname !== star.hostname &&
 					s.hostname != null &&
 					(s.hostname === baseName ||
-						s.hostname.startsWith(baseName + " ") ||
+						s.hostname.startsWith(`${baseName} `) ||
 						baseName.startsWith(getBaseName(s.hostname))),
 			);
 		}
@@ -70,7 +70,7 @@ export default function Component({ loaderData }: Route.ComponentProps) {
 				<div className="flex w-full h-full items-center justify-center">
 					<div className="text-center px-6 max-w-3xl">
 						<h1
-							className="text-5xl md:text-6xl lg:text-7xl font-black tracking-widest mb-4 bg-gradient-to-r from-orange-400 via-red-400 to-pink-400 bg-clip-text text-transparent drop-shadow-lg"
+							className="text-5xl md:text-6xl lg:text-7xl font-black tracking-widest mb-4 bg-linear-to-r from-orange-400 via-red-400 to-pink-400 bg-clip-text text-transparent drop-shadow-lg"
 							style={{
 								textShadow:
 									"0 0 40px rgba(249, 115, 22, 0.5), 0 0 80px rgba(239, 68, 68, 0.3)",
