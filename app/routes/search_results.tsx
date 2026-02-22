@@ -18,6 +18,10 @@ export default function SearchResults() {
     "Beltrans AG",
   ];
 
+  let [selectedAirlines, setSelectedAirlines] = useState(
+    Object.fromEntries(airlines.map((x) => [x, true])),
+  );
+
   const ship_types = [
     "Explorer 19 Shuttle",
     "Turing Speeder",
@@ -25,6 +29,15 @@ export default function SearchResults() {
     "Deep Space 10 Fusion Shuttle",
     "Gen 1 Warper",
   ];
+
+  let [selectedShips, setSelectedShips] = useState(
+    Object.fromEntries(ship_types.map((x) => [x, true])),
+  );
+
+  let [minPrice, setMinPrice] = useState<number | null>(null);
+  let [maxPrice, setMaxPrice] = useState<number | null>(null);
+  let [minTime, setMinTime] = useState<number | null>(null);
+  let [maxTime, setMaxTime] = useState<number | null>(null);
 
   let [tickets, setTickets] = useState<Journey[]>([]);
 
@@ -54,7 +67,6 @@ export default function SearchResults() {
           },
         })
       ).data;
-      console.log(dist);
       const results = (
         await searchJourneys({
           body: {
@@ -62,8 +74,8 @@ export default function SearchResults() {
             destination_planet: to,
             distance: dist?.distance_ly!,
             cryo: true,
-            max_cost: 0,
-            max_time: 0,
+            max_cost: (Number.isNaN(maxPrice) ? 0 : maxPrice) ?? 0,
+            max_time: (Number.isNaN(maxTime) ? 0 : maxTime) ?? 0,
             airlines: airlines,
           },
         })
@@ -71,7 +83,7 @@ export default function SearchResults() {
       console.log(results);
       setTickets(results!);
     })();
-  }, []);
+  }, [from, to, minTime, maxTime, minPrice, maxPrice]);
 
   function fakeAirport(full: string): string {
     const words = full.split(" ", 3);
@@ -108,14 +120,18 @@ export default function SearchResults() {
                 type="number"
                 placeholder="min"
                 size={2}
+                value={minPrice ?? undefined}
                 className="px-2 min-w-fit flex-1 border border-gray-300 rounded-md bg-black/30 backdrop-blur[6px]"
+                onChange={(x) => setMinPrice(x.target.valueAsNumber)}
               ></input>
               <div className="border border-white w-2 h-0"></div>
               <input
                 type="number"
                 placeholder="max"
                 size={5}
+                value={maxPrice ?? undefined}
                 className="px-2 min-w-fit flex-1 border border-gray-300 rounded-md bg-black/30 backdrop-blur[6px]"
+                onChange={(x) => setMaxPrice(x.target.valueAsNumber)}
               ></input>
             </div>
           </div>
@@ -127,14 +143,18 @@ export default function SearchResults() {
                 type="number"
                 placeholder="min"
                 size={2}
+                value={minTime ?? undefined}
                 className="px-2 min-w-fit flex-1 border border-gray-300 rounded-md bg-black/30 backdrop-blur[6px]"
+                onChange={(x) => setMinTime(x.target.valueAsNumber)}
               ></input>
               <div className="border border-white w-2 h-0"></div>
               <input
                 type="number"
                 placeholder="max"
                 size={5}
+                value={maxTime ?? undefined}
                 className="px-2 min-w-fit flex-1 border border-gray-300 rounded-md bg-black/30 backdrop-blur[6px]"
+                onChange={(x) => setMaxTime(x.target.valueAsNumber)}
               ></input>
             </div>
           </div>
@@ -145,7 +165,16 @@ export default function SearchResults() {
               {ship_types.map((ship_type) => {
                 return (
                   <label>
-                    <input type="checkbox" name={ship_type} />
+                    <input
+                      type="checkbox"
+                      name={ship_type}
+                      checked={selectedShips[ship_type]}
+                      onChange={(x) => {
+                        let ships = selectedShips;
+                        ships[ship_type] = x.currentTarget.checked;
+                        setSelectedShips(ships);
+                      }}
+                    />
                     <span className="ml-2">{ship_type}</span>
                   </label>
                 );
@@ -159,7 +188,16 @@ export default function SearchResults() {
               {airlines.map((airline) => {
                 return (
                   <label>
-                    <input type="checkbox" name={airline} />
+                    <input
+                      type="checkbox"
+                      name={airline}
+                      checked={selectedAirlines[airline]}
+                      onChange={(x) => {
+                        let airlines = selectedAirlines;
+                        airlines[airline] = x.target.checked;
+                        setSelectedAirlines(airlines);
+                      }}
+                    />
                     <span className="ml-2">{airline}</span>
                   </label>
                 );
