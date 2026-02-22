@@ -1,8 +1,8 @@
 import { defineConfig } from "@hey-api/openapi-ts";
 
 const urls = [
-	"https://spacescanner.murraygrov.es/api/openapi.json",
 	"http://127.0.0.1:8000/openapi.json",
+	"https://spacescanner.murraygrov.es/api/openapi.json",
 ];
 
 let input: string | undefined;
