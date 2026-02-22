@@ -165,40 +165,23 @@ class JourneyQuery(BaseModel):
     source_planet: str = Field(description="Planet you wish to travel from")
     destination_planet: str = Field(description="Planet you wish to travel to")
     distance: float = Field(description="Distance between the two planets")
-    cryo: bool = Field(
-        description="Whether or not the customer want to be cryogenically suspended"
-    )
+    cryo: bool = Field(description="Whether or not the customer want to be cryogenically suspended")
     max_cost: float = Field(description="Filters flights that are above this cost")
-    max_time: float = Field(
-        description="Filters flights that take longer than this time"
-    )
-
+    max_time: float = Field(description="Filters flights that take longer than this time")
+    airlines: list[str] = Field(description="List flights only from these airlines")
 
 class Journey(BaseModel):
-    source_planet: str = Field(description="Planet you wish to travel from")
-    destination_planet: str = Field(description="Planet you wish to travel to")
-    airline: str = Field(description="Airline providing the service")
-    airline_markup: float = Field(
-        description="The markup the airline applies to the final cost"
-    )
-    transport: str = Field(description="The method of transport")
-    final_cost: float = Field(description="The cost to travel to this planet")
-    time_taken: float = Field(
-        description="Time in years taken to get to destination planet"
-    )
-    base_cost: float = Field(
-        description="The base cost per year of voyage for this vehicle, covering fuel, maintenance, and services"
-    )
-    living_cost: float = Field(
-        description="The living cost per year of voyage for this vehicle"
-    )
-    insurance: float = Field(
-        description="The cost of insurance for travelling in this vehicle"
-    )
-    survival: float = Field(
-        description="The probability the customer will survive the journey"
-    )
-
+     source_planet: str = Field(description="Planet you wish to travel from")
+     destination_planet: str = Field(description="Planet you wish to travel to")
+     airline: str = Field(description="Airline providing the service")
+     airline_markup: float = Field(description="The markup the airline applies to the final cost")
+     transport: str = Field(description="The method of transport")
+     final_cost: float = Field(description="The cost to travel to this planet")
+     time_taken: float = Field(description="Time in years taken to get to destination planet")
+     base_cost: float = Field(description="The base cost per year of voyage for this vehicle, covering fuel, maintenance, and services")
+     living_cost: float = Field(description="The living cost per year of voyage for this vehicle")
+     insurance: float = Field(description="The cost of insurance for travelling in this vehicle")
+     survival: float = Field(description="The probability the customer will survive the journey")
 
 class GalacticCoord(BaseModel):
     """Galactic coordinates of a celestial object."""
