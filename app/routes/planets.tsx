@@ -25,21 +25,20 @@ export async function loader({
 }
 
 export default function Component({ loaderData }: Route.ComponentProps) {
-	if ("error" in loaderData) {
+	const data = loaderData as { planets?: Planet[]; error?: string } | undefined;
+	if (!data || "error" in data) {
 		return (
 			<div className="w-full flex items-center justify-center min-h-100">
 				<div className="text-center">
 					<h2 className="text-2xl font-bold text-red-400 mb-2">
 						Error Loading Planets
 					</h2>
-					<p className="text-gray-400">{loaderData.error}</p>
+					<p className="text-gray-400">{data?.error ?? ""}</p>
 				</div>
 			</div>
 		);
 	}
-	const planets = Array.isArray(loaderData.planets)
-		? loaderData.planets
-		: [loaderData.planets as Planet];
+	const planets = data.planets ?? [];
 	const listItems = planets.map((planet, index) => (
 		<PlanetBox key={`${planet.pl_name}-${index}`} planet={planet} />
 	));
@@ -48,7 +47,7 @@ export default function Component({ loaderData }: Route.ComponentProps) {
 			<div className="text-center py-8">
 				<BlurredItem>
 					<h1
-						className="text-6xl font-black tracking-widest bg-gradient-to-r from-purple-400 via-blue-400 to-cyan-400 bg-clip-text text-transparent drop-shadow-lg"
+						className="text-6xl font-black tracking-widest bg-linear-to-r from-purple-400 via-blue-400 to-cyan-400 bg-clip-text text-transparent drop-shadow-lg"
 						style={{
 							textShadow:
 								"0 0 30px rgba(147, 51, 234, 0.5), 0 0 60px rgba(59, 130, 246, 0.3)",

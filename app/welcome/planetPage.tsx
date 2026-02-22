@@ -93,12 +93,7 @@ export function PlanetPage({ planet }: PlanetPageProps) {
 						<p className="text-lg leading-relaxed text-gray-100">
 							{isLoading
 								? "Loading Description..."
-								: description.map((line, i) => (
-										<span key={line}>
-											{line}
-											{i < description.length - 1 && <br />}
-										</span>
-									))}
+								: description.map((line) => line)}
 						</p>
 					</div>
 				</div>
