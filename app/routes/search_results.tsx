@@ -1,5 +1,5 @@
 import moment from "moment";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { computeDistance, type Journey, searchJourneys } from "~/client/gen";
 import Header from "~/components/Header";
@@ -7,8 +7,11 @@ import { SearchBar } from "~/components/SearchBar";
 import SearchSummary from "~/components/SearchSummary";
 import { getPlanet } from "./planet";
 import { Checkbox } from "@headlessui/react";
+import { useMeasure } from "@uidotdev/usehooks";
 
 export default function SearchResults() {
+  let [exploreMode, setExploreMode] = useState(false);
+
   const airlines = [
     "SolarFlairways",
     "Galactinomical",
@@ -116,16 +119,29 @@ export default function SearchResults() {
     return code.join("").toUpperCase();
   }
 
+  const [widthRef, { width: midWidth, height: midHeight }] = useMeasure();
+
   return (
     <div
       style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}
-      className="gap-5"
+      className="gap-5 relative"
     >
       <div style={{ flex: 1 }}>
         <Header />
       </div>
       <div className="flex-1 mx-auto my-0.5">
-        <SearchSummary />
+        <div
+          className="border border-white bg-black/10 backdrop-blur-sm rounded-xl py-3 px-1 ml-10"
+          style={{ width: midWidth! }}
+        >
+          <SearchBar
+            onSubmit={(inputs) => {}}
+            defaultValues={{ homePlanet: from, destinationPlanet: to }}
+            isExploreMode={exploreMode}
+            onExploreModeChange={setExploreMode}
+            compact={true}
+          />
+        </div>
       </div>
       <div className="flex-5 flex flex-row gap-5 mb-15 px-[2.5dvw]">
         <div className="flex-initial shrink-3 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px]">
@@ -183,6 +199,7 @@ export default function SearchResults() {
                   <label>
                     <input
                       type="checkbox"
+                      className="accent-indigo-600"
                       name={ship_type}
                       checked={selectedShips[ship_type]}
                       onChange={(x) => {
@@ -207,6 +224,7 @@ export default function SearchResults() {
                   <label key={airline}>
                     <input
                       type="checkbox"
+                      className="accent-indigo-600"
                       name={airline}
                       key={airline}
                       defaultChecked={selectedAirlines[airline]}
@@ -224,7 +242,10 @@ export default function SearchResults() {
             </div>
           </div>
         </div>
-        <div className="flex-5 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px]">
+        <div
+          className="flex-5 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px]"
+          ref={widthRef}
+        >
           <div className="flex flex-col gap-5">
             {tickets.map((ticket) => {
               return (
