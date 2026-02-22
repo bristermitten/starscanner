@@ -10,18 +10,29 @@ export function HomePage() {
 	const submit = useSubmit();
 
 	const onSubmit = async (search: SearchBarProps) => {
-		const query = search.exploreQuery ?? {};
-		const params = new URLSearchParams();
-		for (const [key, value] of Object.entries(query)) {
-			if (value != null) {
-				if (Array.isArray(value)) {
-					params.set(key, value.join(","));
-				} else {
-					params.set(key, String(value));
+		if (isExploreMode) {
+			const query = search.exploreQuery ?? {};
+			const params = new URLSearchParams();
+			for (const [key, value] of Object.entries(query)) {
+				if (value != null) {
+					if (Array.isArray(value)) {
+						params.set(key, value.join(","));
+					} else {
+						params.set(key, String(value));
+					}
 				}
 			}
+			await submit(params, { action: "/explore", method: "get" });
+		} else {
+			const params = new URLSearchParams();
+			if (search.homePlanet) {
+				params.set("src", search.homePlanet);
+			}
+			if (search.destinationPlanet) {
+				params.set("dst", search.destinationPlanet);
+			}
+			await submit(search, { action: "/results", method: "post" });
 		}
-		await submit(params, { action: "/explore", method: "get" });
 	};
 
 	return (
