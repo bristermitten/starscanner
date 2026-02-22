@@ -9,7 +9,13 @@ import {
 	getTempZone,
 } from "~/lib/classifications";
 
-export const PlanetBox = ({ planet, homePlanet }: { planet: Planet, homePlanet?: string | null }) => {
+export const PlanetBox = ({
+	planet,
+	homePlanet,
+}: {
+	planet: Planet;
+	homePlanet?: string | null;
+}) => {
 	const { ref, shouldLoad } = useLazyLoad();
 
 	const { data: descriptionLines = [], isLoading } = usePlanetDescription(
@@ -20,7 +26,7 @@ export const PlanetBox = ({ planet, homePlanet }: { planet: Planet, homePlanet?:
 	const tempZone = getTempZone(planet.pl_eqt);
 	const systemLabel = getSystemLabel(planet.sy_snum);
 
-	const linkTo = homePlanet 
+	const linkTo = homePlanet
 		? `/planet/${planet.pl_name}?homePlanet=${encodeURIComponent(homePlanet)}`
 		: `/planet/${planet.pl_name}`;
 
@@ -44,13 +50,13 @@ export const PlanetBox = ({ planet, homePlanet }: { planet: Planet, homePlanet?:
 						{systemLabel && <Badge preset="pink">{systemLabel}</Badge>}
 					</div>
 				)}
-				<p className="mt-2 text-sm text-white/85 leading-relaxed">
+				<div className="mt-2 text-sm text-white/85 leading-relaxed">
 					{!shouldLoad || isLoading ? (
 						<span className="text-white/50">...</span>
 					) : (
 						descriptionLines
 					)}
-				</p>
+				</div>
 			</div>
 		</Link>
 	);

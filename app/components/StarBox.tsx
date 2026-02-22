@@ -37,13 +37,13 @@ export const StarBox = ({ star }: { star: Star }) => {
 					)}
 					{systemLabel && <Badge preset="pink">{systemLabel}</Badge>}
 				</div>
-				<p className="mt-2 text-sm text-white/85 leading-relaxed text-left">
+				<div className="mt-2 text-sm text-white/85 leading-relaxed text-left">
 					{!shouldLoad || isLoading ? (
 						<span className="text-white/50">...</span>
 					) : (
-						descriptionLines.map((line) => line)
+						descriptionLines
 					)}
-				</p>
+				</div>
 			</div>
 		</Link>
 	);
