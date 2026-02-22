@@ -210,7 +210,6 @@ def get_planets(query: PlanetQuery = PlanetQuery()) -> list[Planet]:
         conn.row_factory = sqlite3.Row
         cursor = conn.execute(query_str)
         result = [Planet(**dict(row)) for row in cursor.fetchall()]
-        print([res.gravity for res in result])
         get_planets._cache[cache_key] = result  # pyright: ignore[reportFunctionMemberAccess]
         return result
 
