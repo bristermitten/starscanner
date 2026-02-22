@@ -1,6 +1,24 @@
-import type { Planet } from "~/client/gen";
+import { useEffect, useState } from "react";
+import { getDescription, type Planet } from "~/client/gen";
 
 export const PlanetBox = ({ planet }: { planet: Planet }) => {
+	const [planetDescription, setPlanetDescription] = useState<string>("");
+
+	useEffect(() => {
+		(async () => {
+			const { data, error } = await getDescription({
+				query: {
+					pl_name: planet.pl_name ?? undefined,
+				},
+			});
+			if (error) {
+				console.error(error);
+				return;
+			}
+			setPlanetDescription(data ?? "");
+		})();
+	}, [planet]);
+
 	return (
 		<button
 			onClick={() => {
@@ -12,7 +30,7 @@ export const PlanetBox = ({ planet }: { planet: Planet }) => {
 					{planet.pl_name}
 				</h2>
 				<p className="mt-2 text-sm text-white/85 leading-relaxed">
-					{describe_planet(planet)}
+					{planetDescription}
 				</p>
 			</div>
 		</button>
