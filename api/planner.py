@@ -1,5 +1,6 @@
 from server_types import JourneyQuery
 import pandas as pd
+import numpy as np
 
 C = 3e5
 LY_TO_KM = 9.461e12
@@ -22,6 +23,23 @@ def travel_costs(distance, transports, transport, airline_modifier, cryo_status)
         transports[transport]["insurance"] * time_taken
     return cost * airline_modifier, time_taken
 
+def survival(distance, time_taken, transport, velocity, cryo_status):
+    alpha, beta, gamma, delta, epsilon = 2e-5, 5e-8, 0.15, 0.01, 0.01
+    if transport == "Explorer 19 Shuttle":
+        risk_factor = 0.6
+    elif transport == "Turing Speeder":
+        risk_factor = 0.3
+    elif transport == "VX-A3 Slingshot":
+        risk_factor = 0.8
+    elif transport == "Deep Space 10 Fusion Shuttle":
+        risk_factor = 0.1
+    elif transport == "Gen 1 Warper":
+        risk_factor = 1.8
+    velocity_frac = velocity / C
+    H = alpha * distance + beta * time_taken + gamma * risk_factor + delta * velocity_frac**2 + epsilon * cryo_status
+    P_survival = np.exp(-H)
+    return P_survival
+    
 def get_journeys(query : JourneyQuery | None = None):
     unpacked = query.model_dump(exclude_none=True)
     source_planet = unpacked["source_planet"]
@@ -51,6 +69,7 @@ def get_journeys(query : JourneyQuery | None = None):
             final_cost, time_taken = travel_costs(distance, transports, transport, cost_modifier, cryo)
             if (max_cost != 0 and final_cost > max_cost) or (max_time != 0 and time_taken > max_time):
                 continue
+            p_survival = survival(distance, time_taken, transport, transports[transport]["velocity"], cryo)
             journey = {"source_planet": source_planet, 
                        "destination_planet": destination_planet,
                        "airline": airline,
@@ -60,7 +79,8 @@ def get_journeys(query : JourneyQuery | None = None):
                        "time_taken": time_taken,
                        "base_cost": transports[transport]["base_cost"],
                        "living_cost": transports[transport]["living_cost"],
-                       "insurance": transports[transport]["insurance"]}
+                       "insurance": transports[transport]["insurance"],
+                       "survival": p_survival}
             journeys.append(journey)
     return pd.DataFrame(journeys)
     

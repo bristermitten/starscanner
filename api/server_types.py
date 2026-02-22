@@ -49,6 +49,7 @@ class Journey(BaseModel):
      base_cost: float = Field(description="The base cost per year of voyage for this vehicle, covering fuel, maintenance, and services")                
      living_cost: float = Field(description="The living cost per year of voyage for this vehicle")
      insurance: float = Field(description="The cost of insurance for travelling in this vehicle")
+     survival: float = Field(description="The probability the customer will survive the journey")
 
 class GalacticCoord(BaseModel):
     """Galactic coordinates of a celestial object."""
