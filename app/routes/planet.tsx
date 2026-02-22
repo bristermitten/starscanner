@@ -64,6 +64,7 @@ export default function Component({ loaderData }: Route.ComponentProps) {
 }
 
 export function describe_planet(planet: Planet): string {
+	console.log(planet);
 	const plName = planet.pl_name ?? "This world";
 	const hostname = planet.hostname ?? null;
 	const plOrbper = planet.pl_orbper ?? null;

@@ -49,16 +49,7 @@ def use_route_names_as_operation_ids(app: FastAPI) -> None:
 def search_planets(query: Annotated[PlanetQuery, Query()]) -> list[Planet]:
     logger.info("Searching planets with query: %s", query.model_dump(exclude_none=True))
     df = get_planets(query)
-    if df is None:
-        logger.info("No results found")
-        return []
-    records = df.to_dict(orient="records")
-    for record in records:
-        for key, value in record.items():
-            if isinstance(value, float) and math.isnan(value):
-                record[key] = None
-    logger.info("Returning %d planets", len(records))
-    return [Planet(**row) for row in records]  # type: ignore[arg-type]
+    return df
 
 
 @app.post("/planner", response_model=list[Journey])

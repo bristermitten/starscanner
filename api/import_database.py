@@ -79,4 +79,3 @@ table = results.to_table()
 df = table.to_pandas()
 df.to_sql("exoplanets", con, if_exists="replace", index=False)
 con.close()
-

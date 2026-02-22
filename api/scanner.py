@@ -4,7 +4,7 @@ import sqlite3
 import pandas as pd
 import numpy as np
 
-from server_types import PlanetQuery, GalacticCoord
+from server_types import Planet, PlanetQuery, GalacticCoord
 
 
 logger = logging.getLogger(__name__)
@@ -39,25 +39,22 @@ def get_gravity(planet):
     return (M * G) / R**2
 
 
-def explain_planet(features: dict | pd.Series) -> str:
+def explain_planet(features: Planet) -> str:
     """Build an interesting, human-readable explanation from planet features."""
-    data = dict(features)
 
-    pl_name = data.get("pl_name") or "This world"
-    hostname = data.get("hostname")
-    pl_orbper = data.get("pl_orbper")
-    pl_rade = data.get("pl_rade")
-    pl_masse = data.get("pl_masse")
-    pl_eqt = data.get("pl_eqt")
-    sy_dist = data.get("sy_dist")
 
-    if data.get("gravity") is not None:
-        gravity = data.get("gravity")
-    elif pl_masse is not None and pl_rade is not None and pl_rade != 0:
+    pl_name = features.pl_name or "This world"
+    hostname = features.hostname or ""
+    pl_orbper = features.pl_orbper
+    pl_rade = features.pl_rade
+    pl_masse = features.pl_masse
+    pl_eqt = features.pl_eqt
+    sy_dist = features.sy_dist
+    gravity = features.gravity
+    if gravity is None and pl_masse is not None and pl_rade is not None and pl_rade != 0:
         gravity = get_gravity({"pl_masse": pl_masse, "pl_rade": pl_rade})
-    else:
-        gravity = None
 
+    
     if pl_eqt is None:
         climate = "its climate is still a mystery"
     elif pl_eqt < 180:
@@ -119,7 +116,7 @@ def explain_planet(features: dict | pd.Series) -> str:
     )
 
 
-def get_planets(query: PlanetQuery = PlanetQuery()) -> pd.DataFrame | None:
+def get_planets(query: PlanetQuery = PlanetQuery()) -> list[Planet]:
     """
     Returns all planets that satisfy the given keyword arguments. All tuple keywords are the respective minimum and maximum
     value for that parameter, and it is inclusive.
@@ -143,7 +140,6 @@ def get_planets(query: PlanetQuery = PlanetQuery()) -> pd.DataFrame | None:
 
     where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
 
-
     query_str = f"""
         SELECT 
             {COLUMNS}, 
@@ -153,14 +149,14 @@ def get_planets(query: PlanetQuery = PlanetQuery()) -> pd.DataFrame | None:
         {where_clause}
     """
     with sqlite3.connect("planets.db") as conn:
-        df = pd.read_sql_query(query_str, conn)
-
-    return df
+        conn.row_factory = sqlite3.Row
+        cursor = conn.execute(query_str)
+        return [Planet(**dict(row)) for row in cursor.fetchall()]
 
 
 def get_description(query: PlanetQuery | None = None) -> str:
     """Fetch planets from the archive and explain the first match."""
     planet_info = get_planets(query or PlanetQuery())
-    if planet_info is None or planet_info.empty:
+    if not planet_info:
         return "No matching planets found for the provided features."
-    return explain_planet(planet_info.iloc[0])
+    return explain_planet(planet_info[0])
