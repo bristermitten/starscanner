@@ -27,6 +27,8 @@ def get_journeys(query : JourneyQuery | None = None):
     source_planet = unpacked["source_planet"]
     destination_planet = unpacked["destination_planet"]
     distance = unpacked["distance"]
+    max_cost = unpacked["max_cost"]
+    max_time = unpacked["max_time"]
     cryo = unpacked["cryo"]
     transports = {"Explorer 19 Shuttle": {"velocity": 16.5, "base_cost": 0.08, "living_cost": 0.1, "insurance": 0.02}, 
                  "Turing Speeder": {"velocity": 150.0, "base_cost": 1, "living_cost": 4, "insurance": 0.3}, 
@@ -47,6 +49,8 @@ def get_journeys(query : JourneyQuery | None = None):
                     continue
             cost_modifier = airlines[airline]
             final_cost, time_taken = travel_costs(distance, transports, transport, cost_modifier, cryo)
+            if (max_cost and final_cost > max_cost) or (max_time and time_taken > max_time):
+                continue
             journey = {"source_planet": source_planet, 
                        "destination_planet": destination_planet,
                        "airline": airline,
