@@ -6,7 +6,7 @@ from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.routing import APIRoute
 from planner import get_journeys
-from scanner import galactic_distance, get_planets
+from scanner import galactic_distance, get_planet_description, get_planets
 from server_types import (
     DistanceRequest,
     DistanceResponse,
@@ -74,5 +74,12 @@ def compute_distance(data: DistanceRequest) -> DistanceResponse:
     logger.info("Distance: %.2f ly", float(d))
     return DistanceResponse(distance_ly=float(d))
 
+
+@app.get("/description")
+def get_description(query: Annotated[PlanetQuery, Query()]) -> str:
+    logger.info("Getting description for query: %s", query.model_dump(exclude_none=True))
+    description = get_planet_description(query)
+    logger.info("Description: %s", description)
+    return description
 
 use_route_names_as_operation_ids(app)

@@ -154,7 +154,7 @@ def get_planets(query: PlanetQuery = PlanetQuery()) -> list[Planet]:
         return [Planet(**dict(row)) for row in cursor.fetchall()]
 
 
-def get_description(query: PlanetQuery | None = None) -> str:
+def get_planet_description(query: PlanetQuery | None = None) -> str:
     """Fetch planets from the archive and explain the first match."""
     planet_info = get_planets(query or PlanetQuery())
     if not planet_info:
