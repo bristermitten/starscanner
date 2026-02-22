@@ -3,7 +3,11 @@ import type { Planet } from "~/client/gen";
 import { Badge } from "~/components/Badge";
 import { useLazyLoad } from "~/hooks/useLazyLoad";
 import { usePlanetDescription } from "~/hooks/usePlanetDescription";
-import { getPlanetType, getSystemLabel, getTempZone } from "~/lib/classifications";
+import {
+	getPlanetType,
+	getSystemLabel,
+	getTempZone,
+} from "~/lib/classifications";
 
 export const PlanetBox = ({ planet }: { planet: Planet }) => {
 	const { ref, shouldLoad } = useLazyLoad();
@@ -40,7 +44,7 @@ export const PlanetBox = ({ planet }: { planet: Planet }) => {
 					{!shouldLoad || isLoading ? (
 						<span className="text-white/50">...</span>
 					) : (
-						descriptionLines.map((line, i) => line)
+						descriptionLines
 					)}
 				</p>
 			</div>
