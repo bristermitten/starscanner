@@ -6,8 +6,26 @@ import Header from "~/components/Header";
 import { SearchBar } from "~/components/SearchBar";
 import SearchSummary from "~/components/SearchSummary";
 import { getPlanet } from "./planet";
+import { Checkbox } from "@headlessui/react";
 
 export default function SearchResults() {
+  const airlines = [
+    "SolarFlairways",
+    "Galactinomical",
+    "Kepler Shuttles",
+    "Air Zeta",
+    "Carrington Luxe",
+    "Beltrans AG",
+  ];
+
+  const ship_types = [
+    "Explorer 19 Shuttle",
+    "Turing Speeder",
+    "VX-A3 Slingshot",
+    "Deep Space 10 Fusion Shuttle",
+    "Gen 1 Warper",
+  ];
+
   let [tickets, setTickets] = useState<Journey[]>([]);
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -44,6 +62,9 @@ export default function SearchResults() {
             destination_planet: to,
             distance: dist?.distance_ly!,
             cryo: true,
+            max_cost: 0,
+            max_time: 0,
+            airlines: airlines,
           },
         })
       ).data;
@@ -75,12 +96,78 @@ export default function SearchResults() {
       <div style={{ flex: 1 }}>
         <Header />
       </div>
-      <div className="flex-1 mx-auto my-1">
+      <div className="flex-1 mx-auto my-0.5">
         <SearchSummary />
       </div>
       <div className="flex-5 flex flex-row gap-5 mb-15 px-[2.5dvw]">
-        <div className="flex-2"></div>
-        <div className="flex-6 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px]">
+        <div className="flex-initial shrink-3 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px]">
+          <div className="min-w-fit my-1">
+            <h2 className="text-lg font-bold">Price Range</h2>
+            <div className="flex min-w-fit py-1 pb-3 pl-1 items-center gap-2">
+              <input
+                type="number"
+                placeholder="min"
+                size={2}
+                className="px-2 min-w-fit flex-1 border border-gray-300 rounded-md bg-black/30 backdrop-blur[6px]"
+              ></input>
+              <div className="border border-white w-2 h-0"></div>
+              <input
+                type="number"
+                placeholder="max"
+                size={5}
+                className="px-2 min-w-fit flex-1 border border-gray-300 rounded-md bg-black/30 backdrop-blur[6px]"
+              ></input>
+            </div>
+          </div>
+          <hr />
+          <div className="my-1">
+            <h2 className="text-lg font-bold">Travel Years</h2>
+            <div className="flex min-w-fit py-1 pb-3 pl-1 items-center gap-2">
+              <input
+                type="number"
+                placeholder="min"
+                size={2}
+                className="px-2 min-w-fit flex-1 border border-gray-300 rounded-md bg-black/30 backdrop-blur[6px]"
+              ></input>
+              <div className="border border-white w-2 h-0"></div>
+              <input
+                type="number"
+                placeholder="max"
+                size={5}
+                className="px-2 min-w-fit flex-1 border border-gray-300 rounded-md bg-black/30 backdrop-blur[6px]"
+              ></input>
+            </div>
+          </div>
+          <hr />
+          <div className="my-1">
+            <h2 className="text-lg font-bold">Ship Type</h2>
+            <div className="flex flex-col pl-1">
+              {ship_types.map((ship_type) => {
+                return (
+                  <label>
+                    <input type="checkbox" name={ship_type} />
+                    <span className="ml-2">{ship_type}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+          <hr />
+          <div className="my-1">
+            <h2 className="text-lg font-bold">Airline</h2>
+            <div className="flex flex-col pl-1">
+              {airlines.map((airline) => {
+                return (
+                  <label>
+                    <input type="checkbox" name={airline} />
+                    <span className="ml-2">{airline}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+        <div className="flex-5 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px]">
           <div className="flex flex-col gap-5">
             {tickets.map((ticket) => {
               return (
@@ -135,7 +222,7 @@ export default function SearchResults() {
             })}
           </div>
         </div>
-        <div className="flex-3 grid gap-y-5 h-fit">
+        <div className="flex-1 grid gap-y-5 h-fit">
           <div className="flex-1 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px] h-fit">
             <h2 className="text-lg font-bold">
               Found flights? Now find a hotel
@@ -151,8 +238,11 @@ export default function SearchResults() {
           <div className="flex-1 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px] h-fit">
             <h2 className="font-bold text-lg">Rover hire in {to}</h2>
             <p>Don't stop at flights - find deals on wheels, too.</p>
-            <div className="rounded-md bg-indigo-600 relative w-full min-h-fit p-3 mt-5 hover:bg-indigo-700">
-              <img src="/rover.webp" className="w-3/5 object-cover" />
+            <div className="rounded-md bg-indigo-600 relative w-full min-w-[16em] min-h-fit p-3 mt-5 hover:bg-indigo-700">
+              <img
+                src="/rover.webp"
+                className="max-w-3/5 min-w-[10em] object-cover"
+              />
               <div className="text-right float-right absolute right-3 top-3">
                 <p className="">Rover hire from</p>
                 <p className="text-sm">₰200 per day</p>

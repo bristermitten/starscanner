@@ -41,7 +41,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <ScrollRestoration />
         <Scripts />
         <div className="mx-auto w-[95dvw] border-white border rounded-xl mb-5 bg-black/10 backdrop-blur-sm py-2 px-5">
-          <span>
+          <p>
             Shooting Star by HA TAE WOONG from{" "}
             <a
               href="https://thenounproject.com/browse/icons/term/shooting-star/"
@@ -51,8 +51,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
               Noun Project
             </a>{" "}
             (CC BY 3.0)
-          </span>
-          <span>
+          </p>
+          <p>
             spaceship by Royyan Wijaya from{" "}
             <a
               href="https://thenounproject.com/browse/icons/term/spaceship/"
@@ -62,7 +62,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               Noun Project
             </a>{" "}
             (CC BY 3.0)
-          </span>
+          </p>
         </div>
       </body>
     </html>
