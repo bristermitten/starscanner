@@ -32,9 +32,9 @@ export function HomePage() {
 				params.set("src", search.homePlanet);
 			}
 			if (search.destinationPlanet) {
-				params.set("dst", search.destinationPlanet);
+				params.set("to", search.destinationPlanet);
 			}
-			await submit(search, { action: "/results", method: "get" });
+			await submit(params, { action: "/results", method: "get" });
 		}
 	};
 

@@ -38,7 +38,6 @@ export const SearchBar = ({
 	loading,
 	defaultValues,
 	compact,
-	portalRef,
 }: {
 	onSubmit: (inputs: SearchBarProps) => void;
 	isExploreMode: boolean;
@@ -49,7 +48,6 @@ export const SearchBar = ({
 		destinationPlanet: string;
 	};
 	compact: boolean;
-	portalRef: React.RefObject<null>;
 }) => {
 	const {
 		control,
@@ -98,20 +96,19 @@ export const SearchBar = ({
 	}, []);
 
 	return (
-		    <form
-		      onSubmit={handleSubmit((data) =>
-		        onSubmit(
-		          isExploreMode
-		            ? { ...data, exploreQuery: exploreQueryRef.current }
-		            : data,
-		        ),
-		      )}
-		      className={
-		        `flex gap-4 w-full px-4 ${isExploreMode ? "max-w-7xl" : "max-w-5xl"}` +
-		        (compact && !isExploreMode ? " flex-row" : " flex-col")
-		      }
-		    >
-		
+		<form
+			onSubmit={handleSubmit((data) =>
+				onSubmit(
+					isExploreMode
+						? { ...data, exploreQuery: exploreQueryRef.current }
+						: data,
+				),
+			)}
+			className={
+				`flex gap-4 w-full px-4 ${isExploreMode ? "max-w-7xl" : "max-w-5xl"}` +
+				(compact && !isExploreMode ? " flex-row" : " flex-col")
+			}
+		>
 			<div className={`flex items-end${compact ? " gap-1" : " gap-6"}`}>
 				<div className="relative flex-1 flex flex-col">
 					{compact ? (
