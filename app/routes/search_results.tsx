@@ -47,6 +47,7 @@ export default function SearchResults() {
 
   useEffect(() => {
     (async () => {
+      console.log("refetching");
       from = searchParams.get("src")!;
       to = searchParams.get("to")!;
       const source = (await getPlanet({ pl_name: from }))[0];
@@ -67,6 +68,7 @@ export default function SearchResults() {
           },
         })
       ).data;
+      console.log("in req", selectedAirlines);
       const results = (
         await searchJourneys({
           body: {
@@ -76,14 +78,28 @@ export default function SearchResults() {
             cryo: true,
             max_cost: (Number.isNaN(maxPrice) ? 0 : maxPrice) ?? 0,
             max_time: (Number.isNaN(maxTime) ? 0 : maxTime) ?? 0,
-            airlines: airlines,
+            airlines: Object.entries(selectedAirlines)
+              .filter(([key, val]) => val)
+              .map(([key, val]) => key),
+            ship_types: Object.entries(selectedShips)
+              .filter(([key, val]) => val)
+              .map(([key, val]) => key),
           },
         })
       ).data;
       console.log(results);
       setTickets(results!);
     })();
-  }, [from, to, minTime, maxTime, minPrice, maxPrice]);
+  }, [
+    from,
+    to,
+    minTime,
+    maxTime,
+    minPrice,
+    maxPrice,
+    selectedAirlines,
+    selectedShips,
+  ]);
 
   function fakeAirport(full: string): string {
     const words = full.split(" ", 3);
@@ -170,9 +186,10 @@ export default function SearchResults() {
                       name={ship_type}
                       checked={selectedShips[ship_type]}
                       onChange={(x) => {
-                        const ships = selectedShips;
-                        ships[ship_type] = x.currentTarget.checked;
-                        setSelectedShips(ships);
+                        setSelectedShips({
+                          ...selectedShips,
+                          [ship_type]: x.currentTarget.checked,
+                        });
                       }}
                     />
                     <span className="ml-2">{ship_type}</span>
@@ -187,15 +204,17 @@ export default function SearchResults() {
             <div className="flex flex-col pl-1">
               {airlines.map((airline) => {
                 return (
-                  <label>
+                  <label key={airline}>
                     <input
                       type="checkbox"
                       name={airline}
-                      checked={selectedAirlines[airline]}
+                      key={airline}
+                      defaultChecked={selectedAirlines[airline]}
                       onChange={(x) => {
-                        const airlines = selectedAirlines;
-                        airlines[airline] = x.target.checked;
-                        setSelectedAirlines(airlines);
+                        setSelectedAirlines({
+                          ...selectedAirlines,
+                          [airline]: x.currentTarget.checked,
+                        });
                       }}
                     />
                     <span className="ml-2">{airline}</span>
@@ -211,7 +230,7 @@ export default function SearchResults() {
               return (
                 <div
                   className="border border-gray-400 rounded-sm p-3 bg-black/60 items-center flex"
-                  key={ticket.airline}
+                  key={ticket.final_cost}
                 >
                   <span className="flex-1">{ticket.airline}</span>
                   <div className="flex-2 items-center flex">

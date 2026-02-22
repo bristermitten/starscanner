@@ -170,6 +170,7 @@ class JourneyQuery(BaseModel):
         description="Filters flights that take longer than this time"
     )
     airlines: list[str] = Field(description="List flights only from these airlines")
+    ship_types: list[str] = Field(description="List flights only with these ship types")
 
 
 class Journey(BaseModel):
