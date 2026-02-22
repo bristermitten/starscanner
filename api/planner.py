@@ -42,6 +42,8 @@ def survival(distance, time_taken, transport, velocity, cryo_status):
         risk_factor = 0.1
     elif transport == "Gen 1 Warper":
         risk_factor = 1.8
+    else:
+        risk_factor = 0.5
     velocity_frac = velocity / C
     H = (
         alpha * distance
@@ -54,7 +56,7 @@ def survival(distance, time_taken, transport, velocity, cryo_status):
     return P_survival
 
 
-def get_journeys(query: JourneyQuery | None = None):
+def get_journeys(query: JourneyQuery):
     unpacked = query.model_dump(exclude_none=True)
     source_planet = unpacked["source_planet"]
     destination_planet = unpacked["destination_planet"]

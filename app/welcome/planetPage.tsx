@@ -1,6 +1,8 @@
-import React from "react";
+import { Link } from "react-router";
 import type { Planet } from "~/client/gen";
+import { Badge } from "~/components/Badge";
 import { usePlanetDescription } from "~/hooks/usePlanetDescription";
+import { getPlanetType, getTempZone, getSystemLabel } from "~/lib/classifications";
 
 type PlanetPageProps = {
 	planet: Planet;
@@ -10,6 +12,11 @@ export function PlanetPage({ planet }: PlanetPageProps) {
 	const { data: description = [], isLoading } = usePlanetDescription(
 		planet.pl_name ?? undefined,
 	);
+
+	const planetType = getPlanetType(planet.pl_rade);
+	const tempZone = getTempZone(planet.pl_eqt);
+	const systemLabel = getSystemLabel(planet.sy_snum);
+
 	return (
 		<main className="flex h-screen w-full overflow-hidden">
 			<div className="flex w-full h-full gap-8">
@@ -18,15 +25,29 @@ export function PlanetPage({ planet }: PlanetPageProps) {
 						<h1 className="text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl">
 							{planet.pl_name}
 						</h1>
+						{(planetType || tempZone || systemLabel) && (
+							<div className="flex flex-wrap gap-2 mt-3">
+								{planetType && (
+									<Badge colors={planetType.colors}>{planetType.label}</Badge>
+								)}
+								{tempZone && (
+									<Badge colors={tempZone.colors}>{tempZone.label}</Badge>
+								)}
+								{systemLabel && <Badge preset="pink">{systemLabel}</Badge>}
+							</div>
+						)}
 					</div>
 					<div className="rounded-xl bg-white/10 backdrop-blur-sm px-6 py-4 text-white shadow-lg w-full">
 						<div className="space-y-2 text-sm font-semibold tracking-wider text-gray-200">
 							{planet.hostname && (
 								<p>
 									HOST STELLAR SYSTEM:{" "}
-									<span className="text-white font-bold">
+									<Link
+										to={`/star/${planet.hostname}`}
+										className="text-white font-bold underline decoration-white/40 hover:decoration-white transition-colors"
+									>
 										{planet.hostname}
-									</span>
+									</Link>
 								</p>
 							)}
 							{planet.pl_orbper && (

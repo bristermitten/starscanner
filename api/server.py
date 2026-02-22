@@ -6,7 +6,7 @@ from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.routing import APIRoute
 from planner import get_journeys
-from scanner import galactic_distance, get_planet_description, get_planets
+from scanner import galactic_distance, get_planet_description, get_planets, get_star_description, get_stars
 from server_types import (
     DistanceRequest,
     DistanceResponse,
@@ -14,6 +14,8 @@ from server_types import (
     JourneyQuery,
     Planet,
     PlanetQuery,
+    Star,
+    StarQuery,
 )
 
 logging.basicConfig(level=logging.INFO)
@@ -81,5 +83,19 @@ def get_description(query: Annotated[PlanetQuery, Query()]) -> str:
     description = get_planet_description(query)
     logger.info("Description: %s", description)
     return description
+
+@app.get("/stars", response_model=list[Star])
+def search_stars(query: Annotated[StarQuery, Query()]) -> list[Star]:
+    logger.info("Searching stars with query: %s", query.model_dump(exclude_none=True))
+    return get_stars(query)
+
+
+@app.get("/star-description")
+def get_star_desc(query: Annotated[StarQuery, Query()]) -> str:
+    logger.info("Getting star description for query: %s", query.model_dump(exclude_none=True))
+    description = get_star_description(query)
+    logger.info("Star description: %s", description)
+    return description
+
 
 use_route_names_as_operation_ids(app)

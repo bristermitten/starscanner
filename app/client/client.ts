@@ -1,4 +1,4 @@
-import type { SearchPlanetsData } from "~/client/gen";
+import type { SearchPlanetsData, SearchStarsData } from "~/client/gen";
 import type { CreateClientConfig } from "./gen/client.gen";
 
 const urls = [
@@ -31,3 +31,4 @@ export const createClientConfig: CreateClientConfig = (config) => ({
 	baseURL: workingUrl,
 });
 export type PlanetQuery = NonNullable<SearchPlanetsData["query"]>;
+export type StarQuery = NonNullable<SearchStarsData["query"]>;

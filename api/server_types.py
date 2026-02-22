@@ -158,6 +158,64 @@ class Planet(BaseModel):
     )
 
 
+class StarQuery(BaseModel):
+    """Returns all stars that satisfy the given keyword arguments. All tuple keywords are the respective minimum and maximum value for that parameter, and it is inclusive."""
+
+    hostname: str | OptNone = Field(
+        default=None, description="Name of the host stellar system"
+    )
+    st_spectype: str | OptNone = Field(
+        default=None,
+        description="Classification of the star based on their spectral characteristics, using the Morgan-Keenan system.",
+    )
+    st_teff: tuple[float, float] | OptNone = Field(
+        default=None,
+        description="The effective temperature of the star in Kelvins.",
+    )
+    st_mass: tuple[float, float] | OptNone = Field(
+        default=None,
+        description="The mass of the star in units of solar masses.",
+    )
+    st_rad: tuple[float, float] | OptNone = Field(
+        default=None,
+        description="The radius of the star in units of solar radii.",
+    )
+    st_lum: tuple[float, float] | OptNone = Field(
+        default=None,
+        description="The luminosity of the star in units of solar luminosity.",
+    )
+    st_age: tuple[float, float] | OptNone = Field(
+        default=None,
+        description="The age of the star in Giga years.",
+    )
+    sy_snum: tuple[float, float] | OptNone = Field(
+        default=None, description="Number of stars in the system range"
+    )
+    sy_pnum: tuple[float, float] | OptNone = Field(
+        default=None, description="Number of planets in the system range"
+    )
+
+
+class Star(BaseModel):
+    """A host star and its key physical and positional properties."""
+
+    model_config = ConfigDict(extra="forbid")
+    hostname: str | None = Field(None, description="Name of the host stellar system")
+    st_spectype: str | None = Field(None, description="Spectral type of the star")
+    st_teff: float | None = Field(None, description="Effective temperature in Kelvins")
+    st_mass: float | None = Field(None, description="Mass in solar masses")
+    st_rad: float | None = Field(None, description="Radius in solar radii")
+    st_lum: float | None = Field(None, description="Luminosity in solar luminosities")
+    st_age: float | None = Field(None, description="Age in Giga years")
+    sy_snum: int | None = Field(None, description="Number of stars in the system")
+    sy_pnum: int | None = Field(None, description="Number of planets in the system")
+    sy_dist: float | None = Field(None, description="Distance from the Sun in parsecs")
+    glat: float | None = Field(None, description="Galactic latitude in degrees")
+    glon: float | None = Field(None, description="Galactic longitude in degrees")
+    ra: float | None = Field(None, description="Right ascension in degrees")
+    dec: float | None = Field(None, description="Declination in degrees")
+
+
 class JourneyQuery(BaseModel):
     source_planet: str = Field(description="Planet you wish to travel from")
     destination_planet: str = Field(description="Planet you wish to travel to")
