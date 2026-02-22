@@ -2,8 +2,8 @@ import type { SearchPlanetsData } from "~/client/gen";
 import type { CreateClientConfig } from "./gen/client.gen";
 
 const urls = [
-	"http://127.0.0.1:8000/",
-	"https://spacescanner.murraygrov.es/api/",
+	"http://127.0.0.1:8000/openapi.json",
+	"https://spacescanner.murraygrov.es/api/openapi.json",
 ];
 
 let workingUrl: string | undefined;
