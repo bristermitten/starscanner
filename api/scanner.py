@@ -3,7 +3,7 @@ import hashlib
 import json
 import logging
 import sqlite3
-
+import random
 import pandas as pd
 import numpy as np
 
@@ -62,63 +62,65 @@ def explain_planet(features: Planet) -> str:
         gravity = get_gravity({"pl_masse": pl_masse, "pl_rade": pl_rade})
 
     if pl_eqt is None:
-        climate = "its climate is still a mystery"
+        climate = "to feel like an adventurer, pioneering the exploration of untapped lands - climate wise, we mean. The enviroment of this planet is shrouded in mystery, and information about it is quite difficult to come by. Perfect if you like a surprise!"
     elif pl_eqt < 180:
-        climate = "a deep-frozen world where ices likely dominate"
+        climate = "for a deep-frozen world that Antarctica doesn't hold a candle to - think thick scales of frost and ice smothering the surface."
     elif pl_eqt < 260:
-        climate = "a cold world that may resemble an extreme winter planet"
+        climate = "a cold world that may resemble an extreme winter planet - think an intense Siberian-like tundra biome."
     elif pl_eqt < 330:
-        climate = "in a temperate range (at least by equilibrium-temperature standards)"
+        climate = "in a temperate range (at least by equilibrium-temperature standards). Make Amazonian jungles and rainforest on Earth a distant memory (it's certainly going that way)!"
     elif pl_eqt < 700:
-        climate = "a hot world, likely battered by intense stellar heating"
+        climate = " to step into a planet that will knock the cold, dreary barren Earth-blues right out of you - this planet is red-hot!"
     else:
-        climate = "an ultra-hot world with extreme atmospheric conditions"
+        climate = "a truly scorching experience : mind, body and soul! Hot yoga will have nothing on you after visiting this planet, and  of course,all of your friends will be incredibly jealous of your deeply embdedded..'tan'."
 
     if pl_rade is None:
         size_class = "unknown-size"
     elif pl_rade < 0.8:
-        size_class = "sub-Earth"
+        size_class = f"{random.choice(["cute ","adorable ","miniature(relatively) ",])}sub-Earth"
     elif pl_rade < 1.25:
-        size_class = "Earth-sized"
+        size_class = f"{random.choice(["familiar ","homely ","great for kids "])}Earth-sized"
     elif pl_rade < 2.0:
-        size_class = "super-Earth"
+        size_class = f"{random.choice(["spine chilling ","colossal ","gigantic "])}super-Earth"
     elif pl_rade < 6.0:
-        size_class = "Neptune-like"
+        size_class = f"{random.choice(["impressive ","bold ","beckoning ", "gargantuan"])} Neptune-like"
     else:
-        size_class = "gas giant"
+        size_class = f"{random.choice(["billowing ","beautiful ","majestic "])}gas giant"
 
     if pl_orbper is None:
-        orbit_desc = "its orbital period is unknown"
+        orbit_desc = "its orbital period is unknown - perhaps bring a stop-watch?"
     elif pl_orbper < 10:
-        orbit_desc = f"it races around its star in just {pl_orbper:.1f} days"
+        orbit_desc = f"it races around its star in just {pl_orbper:.1f} days. Ideal for those who need a (emphasis on little) little break from their normal.."
     elif pl_orbper < 100:
         orbit_desc = f"it completes a year in {pl_orbper:.1f} days"
+    elif pl_orbper < 400:
+        orbit_desc = f"The time difference between this planet and Earth shouldn't cause you shuttle-lag - this planet completes a year in {pl_orbper:.1f} days. "
     else:
-        orbit_desc = f"its long year lasts about {pl_orbper:.1f} days"
+        orbit_desc = f"its long year lasts about {pl_orbper:.1f} days. You might want to start preparing holiday leave now if you'd like a week-long getaway to this stunning location."
 
     details = []
     if pl_rade is not None:
-        details.append(f"radius: {pl_rade:.2f} R⊕")
+        details.append(f"The radius of this planet is {pl_rade:.2f} R⊕. You might like to take this into account when planning hikes from one side of the planet to another.")
     if pl_masse is not None:
-        details.append(f"mass: {pl_masse:.2f} M⊕")
+        details.append(f"The mass of this planet is {pl_masse:.2f} M⊕")
     if gravity is not None:
-        details.append(f"surface gravity: {gravity:.2f} m/s²")
+        details.append(f"It is important to consider surface gravity levels depending on how light you'd like your holiday to feel. This planet's surface gravity is {gravity:.2f} m/s²")
     if pl_eqt is not None:
         details.append(
-            f"equilibrium temperature: {pl_eqt:.1f} K ({pl_eqt + K_TO_C:.1f} °C)"
+            f"This planet has an equilibirum temperature of {pl_eqt:.1f} K ({pl_eqt + K_TO_C:.1f} °C) Consider whether you'll need a radiation shielf, sunscreen or a thick furry parka on this trip."
         )
     if sy_dist is not None:
-        details.append(f"distance from Earth: {sy_dist * PSC_TO_LY:.1f} ly")
+        details.append(f"This planet is a distance {sy_dist * PSC_TO_LY:.1f} ly from Earth. Though the journey may be long, every second is worth getting to explore its extraterrestrial wonders!")
 
-    host_text = f"orbiting {hostname}" if hostname else "orbiting its host star"
+    host_text = f", which  spends its time dutifully orbiting {hostname}" if hostname else "orbiting its host star"
     details_text = (
-        "; ".join(details) if details else "no detailed physical measurements yet"
+        "\n ".join(details) if details else "Unfortunately, there are no detailed physical measurements yet."
     )
 
     return (
-        f"{pl_name} is a {size_class} exoplanet {host_text}. "
-        f"Based on current data, {orbit_desc}, and {climate}. "
-        f"Key stats: {details_text}."
+        f"{pl_name} is a {size_class} exoplanet {host_text}. This planet has many beautiful landscapes to witness - an experience to die for! (We at Starscanner are not responsible for oxygen tanks randomly depleting) "
+        f"\nBased on current data, {orbit_desc}. Prepare yourself  {climate}. "
+        f"Important information for prospective travellers:\n{details_text}"
     )
 
 
