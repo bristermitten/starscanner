@@ -10,16 +10,16 @@ def travel_time(distance, velocity):
     time_taken = ((distance * LY_TO_KM) / velocity) * SCS_TO_YRS
     return time_taken
 
-def travel_costs(distance, transport, airline_modifier, cryo_status):
-    time_taken = travel_time(distance, transport["velocity"])
+def travel_costs(distance, transports, transport, airline_modifier, cryo_status):
+    time_taken = travel_time(distance, transports[transport["velocity"]])
     if cryo_status:
-        cost = transport["maintenance"] * time_taken + \
-               transport["insurance"] * time_taken + \
+        cost = transports[transport["maintenance"]] * time_taken + \
+               transports[transport["insurance"]] * time_taken + \
                CRYO_COST * time_taken
     else:
-        cost = transport["living_cost"] * time_taken + \
-        transport["maintenance"] * time_taken + \
-        transport["insurance"] * time_taken
+        cost = transports[transport["living_cost"]] * time_taken + \
+        transports[transport["maintenance"]] * time_taken + \
+        transports[transport["insurance"]] * time_taken
     return cost * airline_modifier, time_taken
 
 def get_journeys(query : JourneyQuery | None = None):
@@ -46,7 +46,7 @@ def get_journeys(query : JourneyQuery | None = None):
                 if transport == "Gen 1 Warper" or transport == "Deep Space 10 Fusion Shuttle" or transport == "VX-A3 Slingshot":
                     continue
             cost_modifier = airlines[airline]
-            final_cost, time_taken = travel_costs(distance, transport, cost_modifier, cryo)
+            final_cost, time_taken = travel_costs(distance, transports, transport, cost_modifier, cryo)
             journey = {"source_planet": source_planet, 
                        "destination_planet": destination_planet,
                        "airline": airline,
