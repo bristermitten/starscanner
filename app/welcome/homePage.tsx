@@ -13,6 +13,9 @@ export function HomePage() {
 		if (isExploreMode) {
 			const query = search.exploreQuery ?? {};
 			const params = new URLSearchParams();
+			if (search.homePlanet) {
+				params.set("homePlanet", search.homePlanet);
+			}
 			for (const [key, value] of Object.entries(query)) {
 				if (value != null) {
 					if (Array.isArray(value)) {
@@ -29,9 +32,9 @@ export function HomePage() {
 				params.set("src", search.homePlanet);
 			}
 			if (search.destinationPlanet) {
-				params.set("dst", search.destinationPlanet);
+				params.set("to", search.destinationPlanet);
 			}
-			await submit(search, { action: "/results", method: "post" });
+			await submit(params, { action: "/results", method: "get" });
 		}
 	};
 

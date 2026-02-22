@@ -39,26 +39,30 @@ export async function getPlanet(planetQuery: PlanetQuery): Promise<Planet[]> {
 }
 
 export async function loader({
-	params,
-}: Route.LoaderArgs): Promise<Planet | undefined> {
-	const { data, error } = await searchPlanets({
-		query: {
-			pl_name: params.name,
-		},
-	});
-	if (error) {
-		console.error(error);
-		return undefined;
-	}
-	if (data === undefined || data.length === 0) {
-		return undefined;
-	}
-	return data[0];
+  params,
+  request,
+}: Route.LoaderArgs): Promise<{ planet: Planet | undefined; homePlanet: string | null }> {
+  const url = new URL(request.url);
+  const homePlanet = url.searchParams.get("homePlanet");
+  const { data, error } = await searchPlanets({
+    query: {
+      pl_name: params.name,
+    },
+  });
+  if (error) {
+    console.error(error);
+    return { planet: undefined, homePlanet };
+  }
+  if (data === undefined || data.length === 0) {
+    return { planet: undefined, homePlanet };
+  }
+  return { planet: data[0], homePlanet };
 }
 
 export default function Component({ loaderData }: Route.ComponentProps) {
-	if (loaderData === undefined) {
-		return <UnservicedPlanetPage />;
-	}
-	return <PlanetPage planet={loaderData} />;
+  const { planet, homePlanet } = loaderData;
+  if (planet === undefined) {
+    return <UnservicedPlanetPage />;
+  }
+  return <PlanetPage planet={planet} homePlanet={homePlanet} />;
 }

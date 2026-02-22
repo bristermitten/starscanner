@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
 	isRouteErrorResponse,
 	Links,
@@ -6,8 +7,6 @@ import {
 	Scripts,
 	ScrollRestoration,
 } from "react-router";
-
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Route } from "./+types/root";
 import "./app.css";
 import { StarBackground } from "~/components/StarBackground";
@@ -36,11 +35,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				<Meta />
 				<Links />
 			</head>
-			<body className="min-h-screen">
+			<body className={"text-white"}>
 				<StarBackground>{children}</StarBackground>
 				<ScrollRestoration />
 				<Scripts />
-				<div className="mx-auto mt-auto bottom-5 ml-[2.5dvw] w-[95dvw] border-white border rounded-xl mb-5 bg-black/10 backdrop-blur-sm py-2 px-5">
+				<div className="mt-5 mx-auto w-[95dvw] text-white border-white border rounded-xl mb-5 bg-black/10 backdrop-blur-sm py-2 px-5">
 					<p>
 						Shooting Star by HA TAE WOONG from{" "}
 						<a

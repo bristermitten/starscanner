@@ -1,108 +1,173 @@
-import moment from "moment";
-import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useMeasure } from "@uidotdev/usehooks";
+import { useSearchParams } from "react-router";
 import { computeDistance, type Journey, searchJourneys } from "~/client/gen";
 import Header from "~/components/Header";
 import { SearchBar } from "~/components/SearchBar";
-import SearchSummary from "~/components/SearchSummary";
+import type { Route } from "../../.react-router/types/app/routes/+types/search_results";
 import { getPlanet } from "./planet";
-import { Checkbox } from "@headlessui/react";
-import { useMeasure } from "@uidotdev/usehooks";
 
-export default function SearchResults() {
-	let [exploreMode, setExploreMode] = useState(false);
+const DEFAULT_AIRLINES = [
+	"SolarFlairways",
+	"Galactinomical",
+	"Kepler Shuttles",
+	"Air Zeta",
+	"Carrington Luxe",
+	"Beltrans AG",
+];
 
-	const airlines = [
-		"SolarFlairways",
-		"Galactinomical",
-		"Kepler Shuttles",
-		"Air Zeta",
-		"Carrington Luxe",
-		"Beltrans AG",
-	];
+const DEFAULT_SHIP_TYPES = [
+	"Explorer 19 Shuttle",
+	"Turing Speeder",
+	"VX-A3 Slingshot",
+	"Deep Space 10 Fusion Shuttle",
+	"Gen 1 Warper",
+];
 
-	const [selectedAirlines, setSelectedAirlines] = useState(
-		Object.fromEntries(airlines.map((x) => [x, true])),
-	);
+export async function loader({ request }: Route.LoaderArgs): Promise<
+	| {
+			tickets?: Journey[];
+			error?: string;
+	  }
+	| { tickets: undefined; error: string }
+	| { tickets: Array<Journey> }
+> {
+	const url = new URL(request.url);
+	const from = url.searchParams.get("src");
+	const to = url.searchParams.get("to");
+	const maxPrice = Number(url.searchParams.get("maxPrice")) || 0;
+	const maxTime = Number(url.searchParams.get("maxTime")) || 0;
+	const airlinesParam = url.searchParams.get("airlines");
+	const shipsParam = url.searchParams.get("ships");
 
-	const ship_types = [
-		"Explorer 19 Shuttle",
-		"Turing Speeder",
-		"VX-A3 Slingshot",
-		"Deep Space 10 Fusion Shuttle",
-		"Gen 1 Warper",
-	];
+	if (!from || !to) {
+		return { tickets: [], error: "Missing source or destination" };
+	}
 
-	const [selectedShips, setSelectedShips] = useState(
-		Object.fromEntries(ship_types.map((x) => [x, true])),
-	);
+	try {
+		const source = (await getPlanet({ pl_name: from }))[0];
+		const dest = (await getPlanet({ pl_name: to }))[0];
+		const dist = (
+			await computeDistance({
+				body: {
+					source: {
+						glon: source.glon!,
+						glat: source.glat!,
+						sy_dist: source.sy_dist!,
+					},
+					dest: { glon: dest.glon!, glat: dest.glat!, sy_dist: dest.sy_dist! },
+				},
+			})
+		).data;
 
-	const [minPrice, setMinPrice] = useState<number | null>(null);
-	const [maxPrice, setMaxPrice] = useState<number | null>(null);
-	const [minTime, setMinTime] = useState<number | null>(null);
-	const [maxTime, setMaxTime] = useState<number | null>(null);
+		const airlines = airlinesParam
+			? airlinesParam.split(",")
+			: DEFAULT_AIRLINES;
+		const shipTypes = shipsParam ? shipsParam.split(",") : DEFAULT_SHIP_TYPES;
 
-	const [tickets, setTickets] = useState<Journey[]>([]);
+		const results = (
+			await searchJourneys({
+				body: {
+					source_planet: from,
+					destination_planet: to,
+					distance: dist?.distance_ly ?? 0,
+					cryo: true,
+					max_cost: maxPrice,
+					max_time: maxTime,
+					airlines,
+					ship_types: shipTypes,
+				},
+			})
+		).data;
+
+		return { tickets: results ?? [] };
+	} catch (e) {
+		return { tickets: undefined, error: String(e) };
+	}
+}
+
+export default function SearchResults({ loaderData }: Route.ComponentProps) {
+	const tickets = loaderData.tickets;
 
 	const [searchParams, setSearchParams] = useSearchParams();
-	let from = searchParams.get("src")!;
-	let to = searchParams.get("to")!;
+	const from = searchParams.get("src") ?? "";
+	const to = searchParams.get("to") ?? "";
 
-	useEffect(() => {
-		(async () => {
-			console.log("refetching");
-			from = searchParams.get("src")!;
-			to = searchParams.get("to")!;
-			const source = (await getPlanet({ pl_name: from }))[0];
-			const dest = (await getPlanet({ pl_name: to }))[0];
-			const dist = (
-				await computeDistance({
-					body: {
-						source: {
-							glon: source.glon!,
-							glat: source.glat!,
-							sy_dist: source.sy_dist!,
-						},
-						dest: {
-							glon: dest.glon!,
-							glat: dest.glat!,
-							sy_dist: dest.sy_dist!,
-						},
-					},
-				})
-			).data;
-			console.log("in req", selectedAirlines);
-			const results = (
-				await searchJourneys({
-					body: {
-						source_planet: from,
-						destination_planet: to,
-						distance: dist?.distance_ly!,
-						cryo: true,
-						max_cost: (Number.isNaN(maxPrice) ? 0 : maxPrice) ?? 0,
-						max_time: (Number.isNaN(maxTime) ? 0 : maxTime) ?? 0,
-						airlines: Object.entries(selectedAirlines)
-							.filter(([key, val]) => val)
-							.map(([key, val]) => key),
-						ship_types: Object.entries(selectedShips)
-							.filter(([key, val]) => val)
-							.map(([key, val]) => key),
-					},
-				})
-			).data;
-			console.log(results);
-			setTickets(results!);
-		})();
-	}, [
-		from,
-		to,
-		minTime,
-		maxTime,
-		minPrice,
-		maxPrice,
-		selectedAirlines,
-		selectedShips,
-	]);
+	const airlinesParam = searchParams.get("airlines");
+	const shipsParam = searchParams.get("ships");
+	const maxPrice = searchParams.get("maxPrice") ?? "";
+	const minPrice = searchParams.get("minPrice") ?? "";
+	const maxTime = searchParams.get("maxTime") ?? "";
+	const minTime = searchParams.get("minTime") ?? "";
+
+	const selectedAirlines = Object.fromEntries(
+		DEFAULT_AIRLINES.map((a) => [
+			a,
+			!airlinesParam || airlinesParam.split(",").includes(a),
+		]),
+	);
+	const selectedShips = Object.fromEntries(
+		DEFAULT_SHIP_TYPES.map((s) => [
+			s,
+			!shipsParam || shipsParam.split(",").includes(s),
+		]),
+	);
+
+	function updateAirline(airline: string, checked: boolean) {
+		setSearchParams((prev) => {
+			const current =
+				prev.get("airlines")?.split(",").filter(Boolean) ?? DEFAULT_AIRLINES;
+			const updated = checked
+				? Array.from(new Set([...current, airline]))
+				: current.filter((a) => a !== airline);
+			if (updated.length === DEFAULT_AIRLINES.length) prev.delete("airlines");
+			else prev.set("airlines", updated.join(","));
+			return prev;
+		});
+	}
+	function updateShip(ship: string, checked: boolean) {
+		setSearchParams((prev) => {
+			const current =
+				prev.get("ships")?.split(",").filter(Boolean) ?? DEFAULT_SHIP_TYPES;
+			const updated = checked
+				? Array.from(new Set([...current, ship]))
+				: current.filter((s) => s !== ship);
+			if (updated.length === DEFAULT_SHIP_TYPES.length) prev.delete("ships");
+			else prev.set("ships", updated.join(","));
+			return prev;
+		});
+	}
+	function updateMaxPrice(value: number | null) {
+		setSearchParams((prev) => {
+			if (value != null && !Number.isNaN(value))
+				prev.set("maxPrice", String(value));
+			else prev.delete("maxPrice");
+			return prev;
+		});
+	}
+	function updateMinPrice(value: number | null) {
+		setSearchParams((prev) => {
+			if (value != null && !Number.isNaN(value))
+				prev.set("minPrice", String(value));
+			else prev.delete("minPrice");
+			return prev;
+		});
+	}
+	function updateMaxTime(value: number | null) {
+		setSearchParams((prev) => {
+			if (value != null && !Number.isNaN(value))
+				prev.set("maxTime", String(value));
+			else prev.delete("maxTime");
+			return prev;
+		});
+	}
+	function updateMinTime(value: number | null) {
+		setSearchParams((prev) => {
+			if (value != null && !Number.isNaN(value))
+				prev.set("minTime", String(value));
+			else prev.delete("minTime");
+			return prev;
+		});
+	}
 
 	function fakeAirport(full: string): string {
 		const words = full.split(" ", 3);
@@ -137,8 +202,8 @@ export default function SearchResults() {
 					<SearchBar
 						onSubmit={(inputs) => {}}
 						defaultValues={{ homePlanet: from, destinationPlanet: to }}
-						isExploreMode={exploreMode}
-						onExploreModeChange={setExploreMode}
+						isExploreMode={false}
+						onExploreModeChange={() => {}}
 						compact={true}
 					/>
 				</div>
@@ -152,18 +217,19 @@ export default function SearchResults() {
 								type="number"
 								placeholder="min"
 								size={2}
-								value={minPrice ?? undefined}
+								value={minPrice}
 								className="px-2 min-w-fit flex-1 border border-gray-300 rounded-md bg-black/30 backdrop-blur[6px]"
-								onChange={(x) => setMinPrice(x.target.valueAsNumber)}
+								onChange={(x) => updateMinPrice(x.target.valueAsNumber)}
 							></input>
 							<div className="border border-white w-2 h-0"></div>
 							<input
 								type="number"
 								placeholder="max"
 								size={5}
-								value={maxPrice ?? undefined}
+								value={maxPrice}
 								className="px-2 min-w-fit flex-1 border border-gray-300 rounded-md bg-black/30 backdrop-blur[6px]"
-								onChange={(x) => setMaxPrice(x.target.valueAsNumber)}
+								onChange={(x) => updateMaxPrice(x.target.valueAsNumber)}
+								onBlur={() => updateMaxPrice(maxPrice)}
 							></input>
 						</div>
 					</div>
@@ -175,18 +241,19 @@ export default function SearchResults() {
 								type="number"
 								placeholder="min"
 								size={2}
-								value={minTime ?? undefined}
+								value={minTime}
 								className="px-2 min-w-fit flex-1 border border-gray-300 rounded-md bg-black/30 backdrop-blur[6px]"
-								onChange={(x) => setMinTime(x.target.valueAsNumber)}
+								onChange={(x) => updateMinTime(x.target.valueAsNumber)}
 							></input>
 							<div className="border border-white w-2 h-0"></div>
 							<input
 								type="number"
 								placeholder="max"
 								size={5}
-								value={maxTime ?? undefined}
+								value={maxTime}
 								className="px-2 min-w-fit flex-1 border border-gray-300 rounded-md bg-black/30 backdrop-blur[6px]"
-								onChange={(x) => setMaxTime(x.target.valueAsNumber)}
+								onChange={(x) => updateMaxTime(x.target.valueAsNumber)}
+								onBlur={() => updateMaxTime(maxTime)}
 							></input>
 						</div>
 					</div>
@@ -194,19 +261,16 @@ export default function SearchResults() {
 					<div className="my-1">
 						<h2 className="text-lg font-bold">Ship Type</h2>
 						<div className="flex flex-col pl-1">
-							{ship_types.map((ship_type) => {
+							{DEFAULT_SHIP_TYPES.map((ship_type) => {
 								return (
-									<label>
+									<label key={ship_type}>
 										<input
 											type="checkbox"
 											className="accent-indigo-600"
 											name={ship_type}
 											checked={selectedShips[ship_type]}
 											onChange={(x) => {
-												setSelectedShips({
-													...selectedShips,
-													[ship_type]: x.currentTarget.checked,
-												});
+												updateShip(ship_type, x.currentTarget.checked);
 											}}
 										/>
 										<span className="ml-2">{ship_type}</span>
@@ -219,20 +283,16 @@ export default function SearchResults() {
 					<div className="my-1">
 						<h2 className="text-lg font-bold">Airline</h2>
 						<div className="flex flex-col pl-1">
-							{airlines.map((airline) => {
+							{DEFAULT_AIRLINES.map((airline) => {
 								return (
 									<label key={airline}>
 										<input
 											type="checkbox"
 											className="accent-indigo-600"
 											name={airline}
-											key={airline}
-											defaultChecked={selectedAirlines[airline]}
+											checked={selectedAirlines[airline]}
 											onChange={(x) => {
-												setSelectedAirlines({
-													...selectedAirlines,
-													[airline]: x.currentTarget.checked,
-												});
+												updateAirline(airline, x.currentTarget.checked);
 											}}
 										/>
 										<span className="ml-2">{airline}</span>
@@ -247,7 +307,7 @@ export default function SearchResults() {
 					ref={widthRef}
 				>
 					<div className="flex flex-col gap-5">
-						{tickets.map((ticket) => {
+						{(tickets ?? []).map((ticket) => {
 							return (
 								<div
 									className="border border-gray-400 rounded-sm p-3 bg-black/60 items-center flex"
@@ -271,17 +331,10 @@ export default function SearchResults() {
 												<img
 													src="/spaceship.svg"
 													className="invert inline h-4"
+													alt={"spaceship"}
 												/>
 											</div>
-											<div className="w-full text-center">
-												<span className="text-center w-full mx-auto">
-													Survival{" "}
-													{(ticket.survival * 100).toLocaleString("en", {
-														maximumFractionDigits: 0,
-													})}
-													%
-												</span>
-											</div>
+											<span>&nbsp;</span>
 										</span>
 										<span>
 											{/*<p>
@@ -299,12 +352,9 @@ export default function SearchResults() {
 												maximumFractionDigits: 0,
 											})}
 										</p>
-										<Link
-											to={`/ticket?journey=${JSON.stringify(ticket)}`}
-											className="block border border-gray-400 rounded-xl py-1 px-3 bg-indigo-600 font-bold mt-auto mb-0 w-fit  mr-0  ml-auto hover:bg-indigo-700"
-										>
+										<div className="border border-gray-400 rounded-xl py-1 px-3 bg-indigo-600 font-bold mt-auto mb-0 w-fit  mr-0  ml-auto self-end hover:bg-indigo-700">
 											<span>Buy</span>
-										</Link>
+										</div>
 									</div>
 								</div>
 							);
@@ -330,6 +380,7 @@ export default function SearchResults() {
 						<div className="rounded-md bg-indigo-600 relative w-full min-w-[16em] min-h-fit p-3 mt-5 hover:bg-indigo-700">
 							<img
 								src="/rover.webp"
+								alt={"space rover"}
 								className="max-w-3/5 min-w-[10em] object-cover"
 							/>
 							<div className="text-right float-right absolute right-3 top-3">

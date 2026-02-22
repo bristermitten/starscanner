@@ -354,7 +354,7 @@ const ChipGroup = <T extends string>({
 					key={opt.key}
 					type="button"
 					onClick={() => onToggle(opt.key as T)}
-					className={`flex flex-col px-3 py-2 rounded-lg border transition-all text-sm text-left
+					className={`flex flex-col px-3 py-1.5 rounded-lg border transition-all text-sm text-left
 						${active ? activeColor : "border-white/20 bg-white/5 hover:bg-white/10"}`}
 				>
 					<span className="text-white">{opt.label}</span>
@@ -438,8 +438,8 @@ export const ExplorePage: React.FC<{
 						)}
 					</div>
 
-					<div className="grid grid-cols-2 gap-x-8 gap-y-5">
-						<div className="space-y-2">
+					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3">
+						<div className="space-y-1">
 							<SectionLabel>Star Colour</SectionLabel>
 							<div className="flex gap-2 flex-wrap">
 								{STAR_TYPES.map((star) => {
@@ -449,7 +449,7 @@ export const ExplorePage: React.FC<{
 											key={star.key}
 											type="button"
 											onClick={() => toggle(starTypes, star.key, setStarTypes)}
-											className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all text-sm
+											className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-all text-sm
 										${
 											active
 												? `${star.border} bg-white/15 shadow-md ${star.glow}`
@@ -458,7 +458,7 @@ export const ExplorePage: React.FC<{
 										>
 											<span className={`w-3 h-3 rounded-full ${star.color}`} />
 											<span className="text-white">{star.label}</span>
-											<span className="text-gray-400 text-xs">
+											<span className="text-gray-400 text-[10px]">
 												({star.key})
 											</span>
 										</button>
@@ -468,7 +468,7 @@ export const ExplorePage: React.FC<{
 						</div>
 
 						{/* Temperature */}
-						<div className="space-y-2">
+						<div className="space-y-1">
 							<SectionLabel>Temperature</SectionLabel>
 							<ChipGroup
 								options={TEMP_BUCKETS}
@@ -478,7 +478,7 @@ export const ExplorePage: React.FC<{
 						</div>
 
 						{/* Planet Size */}
-						<div className="space-y-2">
+						<div className="space-y-1">
 							<SectionLabel>Planet Size</SectionLabel>
 							<ChipGroup
 								options={PLANET_TYPES}
@@ -489,7 +489,7 @@ export const ExplorePage: React.FC<{
 						</div>
 
 						{/* Gravity */}
-						<div className="space-y-2">
+						<div className="space-y-1">
 							<SectionLabel>Surface Gravity</SectionLabel>
 							<ChipGroup
 								options={GRAVITY_LEVELS}
@@ -500,7 +500,7 @@ export const ExplorePage: React.FC<{
 						</div>
 
 						{/* Number of Stars */}
-						<div className="space-y-2">
+						<div className="space-y-1">
 							<SectionLabel>Number of Stars</SectionLabel>
 							<ChipGroup
 								options={STAR_COUNTS}
@@ -511,7 +511,7 @@ export const ExplorePage: React.FC<{
 						</div>
 
 						{/* System Size */}
-						<div className="space-y-2">
+						<div className="space-y-1">
 							<SectionLabel>System Size</SectionLabel>
 							<ChipGroup
 								options={SYSTEM_SIZES}
@@ -522,7 +522,7 @@ export const ExplorePage: React.FC<{
 						</div>
 
 						{/* Orbit Type */}
-						<div className="space-y-2">
+						<div className="space-y-1">
 							<SectionLabel>Orbit Shape</SectionLabel>
 							<ChipGroup
 								options={ORBIT_TYPES}

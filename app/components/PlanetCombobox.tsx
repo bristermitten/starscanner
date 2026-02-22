@@ -83,7 +83,7 @@ export const PlanetCombobox = ({
 	return (
 		<Combobox value={value} onChange={handleSelect}>
 			<div className="">
-				<div className="flex flex-row">
+				<div className="flex flex-row items-center">
 					<ComboboxInput
 						ref={inputRef}
 						id={id}

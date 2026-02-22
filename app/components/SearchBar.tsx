@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type React from "react";
 import { useCallback, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Controller, useForm } from "react-hook-form";
 import { FaSearch } from "react-icons/fa";
 import type { PlanetQuery } from "~/client/client";
@@ -15,7 +16,6 @@ import { searchPlanetsOptions } from "~/client/gen/@tanstack/react-query.gen";
 import { BlurredItem } from "~/components/BlurredItem";
 import { ExplorePage } from "~/components/ExplorePage";
 import { PlanetCombobox } from "~/components/PlanetCombobox";
-import { createPortal } from "react-dom";
 
 export type SearchBarProps = {
 	homePlanet: string;
@@ -105,11 +105,11 @@ export const SearchBar = ({
 				),
 			)}
 			className={
-				"flex gap-4 w-full max-w-5xl px-4" +
+				`flex gap-4 w-full px-4 ${isExploreMode ? "max-w-7xl" : "max-w-5xl"}` +
 				(compact && !isExploreMode ? " flex-row" : " flex-col")
 			}
 		>
-			<div className={"flex items-end" + (compact ? " gap-1" : " gap-6")}>
+			<div className={`flex items-end${compact ? " gap-1" : " gap-6"}`}>
 				<div className="relative flex-1 flex flex-col">
 					{compact ? (
 						<span />
@@ -205,26 +205,22 @@ export const SearchBar = ({
 									compact={isExploreMode || compact}
 									planetOptions={planetNames}
 									extraOptions={
-										compact ? (
-											<span />
-										) : (
-											<ComboboxOption
-												value={EXPLORE_OPTION}
-												className={({ focus }) =>
-													`px-4 py-2 cursor-pointer text-white font-semibold ${focus ? "bg-purple-700" : "bg-purple-900/40"}`
-												}
-											>
-												<div className="flex flex-col">
-													<div className="flex items-center gap-2">
-														<FaSearch /> Explore Everywhere
-													</div>
-													<div className="text-xs text-gray-300 mt-1 font-normal">
-														Pick some criteria and we'll show you all the places
-														you can go!
-													</div>
+										<ComboboxOption
+											value={EXPLORE_OPTION}
+											className={({ focus }) =>
+												`px-4 py-2 cursor-pointer text-white font-semibold ${focus ? "bg-purple-700" : "bg-purple-900/40"}`
+											}
+										>
+											<div className="flex flex-col">
+												<div className="flex items-center gap-2">
+													<FaSearch /> Explore Everywhere
 												</div>
-											</ComboboxOption>
-										)
+												<div className="text-xs text-gray-300 mt-1 font-normal">
+													Pick some criteria and we'll show you all the places
+													you can go!
+												</div>
+											</div>
+										</ComboboxOption>
 									}
 								/>
 							)}
