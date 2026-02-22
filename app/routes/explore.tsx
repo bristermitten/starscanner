@@ -1,6 +1,7 @@
 import type { PlanetQuery } from "~/client/client";
 import { type Planet, searchPlanets } from "~/client/gen";
 import { BlurredItem } from "~/components/BlurredItem";
+import Header from "~/components/Header";
 import { PlanetBox } from "~/components/PlanetBox";
 import type { Route } from "./+types/explore";
 
@@ -91,6 +92,9 @@ export default function Explore({ loaderData }: Route.ComponentProps) {
 
 	return (
 		<div className="w-full">
+			<div style={{ flex: 1 }}>
+				<Header />
+			</div>
 			<div className="text-center py-8">
 				<BlurredItem>
 					<h1
