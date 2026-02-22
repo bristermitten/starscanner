@@ -1,5 +1,5 @@
 import React from "react";
-import { getDescription, type Planet } from "~/client/gen";
+import type { Planet } from "~/client/gen";
 import { usePlanetDescription } from "~/hooks/usePlanetDescription";
 
 type PlanetPageProps = {
@@ -7,7 +7,7 @@ type PlanetPageProps = {
 };
 
 export function PlanetPage({ planet }: PlanetPageProps) {
-	const { data: description = "", isLoading } = usePlanetDescription(
+	const { data: description = [], isLoading } = usePlanetDescription(
 		planet.pl_name ?? undefined,
 	);
 	return (
@@ -93,7 +93,12 @@ export function PlanetPage({ planet }: PlanetPageProps) {
 						<p className="text-lg leading-relaxed text-gray-100">
 							{isLoading
 								? "Loading Description..."
-								: description || "No description available for this planet."}
+								: description.map((line, i) => (
+										<span key={line}>
+											{line}
+											{i < description.length - 1 && <br />}
+										</span>
+									))}
 						</p>
 					</div>
 				</div>
