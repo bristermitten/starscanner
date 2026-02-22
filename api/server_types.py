@@ -44,7 +44,7 @@ class Journey(BaseModel):
      transport: str = Field(description="The method of transport")
      final_cost: float = Field(description="The cost to travel to this planet")
      time_taken: float = Field(description="Time in years taken to get to destination planet")
-     maintenance: float = Field(description="The maintenance cost per year of voyage for this vehicle")                
+     base_cost: float = Field(description="The base cost per year of voyage for this vehicle, covering fuel, maintenance, and services")                
      living_cost: float = Field(description="The living cost per year of voyage for this vehicle")
      insurance: float = Field(description="The cost of insurance for travelling in this vehicle")
 
