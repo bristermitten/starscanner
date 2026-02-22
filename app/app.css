@@ -12,6 +12,12 @@
   font-weight: bold;
 }
 
+@font-face {
+  font-family: "Ioskeley Mono";
+  src: url(assets/fonts/IoskeleyMono_Italic.ttf);
+  font-style: italic;
+}
+
 @theme {
   --font-sans:
     "Ioskeley Mono", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
