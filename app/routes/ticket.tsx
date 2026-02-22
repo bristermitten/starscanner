@@ -2,7 +2,7 @@ import { useSearchParams } from "react-router";
 import type { Journey } from "~/client/gen";
 
 export default function Ticket() {
-	const [searchParams, setSearchParams] = useSearchParams();
+	const [searchParams] = useSearchParams();
 
 	const journey: Journey = JSON.parse(searchParams.get("journey")!);
 
