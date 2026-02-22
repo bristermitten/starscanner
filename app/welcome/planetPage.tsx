@@ -1,27 +1,15 @@
 import React from "react";
 import { getDescription, type Planet } from "~/client/gen";
+import { usePlanetDescription } from "~/hooks/usePlanetDescription";
 
 type PlanetPageProps = {
 	planet: Planet;
 };
 
 export function PlanetPage({ planet }: PlanetPageProps) {
-	const [planetDescription, setPlanetDescription] = React.useState<string>("");
-
-	React.useEffect(() => {
-		(async () => {
-			const { error, data } = await getDescription({
-				query: {
-					pl_name: planet.pl_name ?? undefined,
-				},
-			});
-			if (error) {
-				console.error("Failed to fetch planet description:", error);
-				return;
-			}
-			setPlanetDescription(data);
-		})();
-	}, [planet]);
+	const { data: description = "", isLoading } = usePlanetDescription(
+		planet.pl_name ?? undefined,
+	);
 	return (
 		<main className="flex h-screen w-full overflow-hidden">
 			<div className="flex w-full h-full gap-8">
@@ -103,7 +91,9 @@ export function PlanetPage({ planet }: PlanetPageProps) {
 							Description
 						</h3>
 						<p className="text-lg leading-relaxed text-gray-100">
-							{planetDescription || "No description available for this planet."}
+							{isLoading
+								? "Loading Description..."
+								: description || "No description available for this planet."}
 						</p>
 					</div>
 				</div>

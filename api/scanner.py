@@ -1,3 +1,6 @@
+from functools import lru_cache
+import hashlib
+import json
 import logging
 import sqlite3
 
@@ -42,7 +45,6 @@ def get_gravity(planet):
 def explain_planet(features: Planet) -> str:
     """Build an interesting, human-readable explanation from planet features."""
 
-
     pl_name = features.pl_name or "This world"
     hostname = features.hostname or ""
     pl_orbper = features.pl_orbper
@@ -51,10 +53,14 @@ def explain_planet(features: Planet) -> str:
     pl_eqt = features.pl_eqt
     sy_dist = features.sy_dist
     gravity = features.gravity
-    if gravity is None and pl_masse is not None and pl_rade is not None and pl_rade != 0:
+    if (
+        gravity is None
+        and pl_masse is not None
+        and pl_rade is not None
+        and pl_rade != 0
+    ):
         gravity = get_gravity({"pl_masse": pl_masse, "pl_rade": pl_rade})
 
-    
     if pl_eqt is None:
         climate = "its climate is still a mystery"
     elif pl_eqt < 180:
@@ -116,11 +122,28 @@ def explain_planet(features: Planet) -> str:
     )
 
 
+def _query_to_cache_key(query: PlanetQuery) -> str:
+    """Convert PlanetQuery to a hashable cache key."""
+    dump = query.model_dump(exclude_none=True, exclude={"gravity"})
+    return hashlib.md5(json.dumps(dump, sort_keys=True).encode()).hexdigest()
+
+
 def get_planets(query: PlanetQuery = PlanetQuery()) -> list[Planet]:
     """
     Returns all planets that satisfy the given keyword arguments. All tuple keywords are the respective minimum and maximum
     value for that parameter, and it is inclusive.
     """
+    cache_key = _query_to_cache_key(query)
+
+    if not hasattr(get_planets, "_cache"):
+        logger.info("Initializing planet cache")
+        get_planets._cache = {}
+
+    if cache_key in get_planets._cache:
+        logger.info("Cache hit for query: %s", query.model_dump(exclude_none=True))
+        return get_planets._cache[cache_key]
+    logger.info("Cache miss for query: %s", query.model_dump(exclude_none=True))
+
     conditions = []
 
     dump_kwargs = {"exclude_none": True, "exclude": {"gravity"}}
@@ -151,7 +174,9 @@ def get_planets(query: PlanetQuery = PlanetQuery()) -> list[Planet]:
     with sqlite3.connect("planets.db") as conn:
         conn.row_factory = sqlite3.Row
         cursor = conn.execute(query_str)
-        return [Planet(**dict(row)) for row in cursor.fetchall()]
+        result = [Planet(**dict(row)) for row in cursor.fetchall()]
+        get_planets._cache[cache_key] = result
+        return result
 
 
 def get_planet_description(query: PlanetQuery | None = None) -> str:

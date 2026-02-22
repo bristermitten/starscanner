@@ -78,11 +78,6 @@ function parseQueryParams(url: URL): PlanetQuery {
 export async function loader({ request }: Route.LoaderArgs): Promise<Planet[]> {
 	const url = new URL(request.url);
 	const query = parseQueryParams(url);
-
-	if (Object.keys(query).length === 0) {
-		return [];
-	}
-
 	const { data, error } = await searchPlanets({ query });
 	if (error) {
 		console.error(error);
