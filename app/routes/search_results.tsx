@@ -1,20 +1,56 @@
 import moment from "moment";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
+import { computeDistance, type Journey, searchJourneys } from "~/client/gen";
 import Header from "~/components/Header";
 import { SearchBar } from "~/components/SearchBar";
 import SearchSummary from "~/components/SearchSummary";
+import { getPlanet } from "./planet";
 
 export default function SearchResults() {
-  let [tickets, setTickets] = useState([
-    { airline: "SpaceY", duration: 90.7, price: 30_000 },
-    { airline: "RedCentre", duration: 115.3, price: 23_500 },
-    { airline: "FunnyName", duration: 900.0, price: 10_900 },
-  ]);
+  let [tickets, setTickets] = useState<Journey[]>([]);
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const from = searchParams.get("src")!;
-  const to = searchParams.get("to")!;
+  let from = searchParams.get("src")!;
+  let to = searchParams.get("to")!;
+
+  useEffect(() => {
+    (async () => {
+      from = searchParams.get("src")!;
+      to = searchParams.get("to")!;
+      const source = (await getPlanet({ pl_name: from }))[0];
+      const dest = (await getPlanet({ pl_name: to }))[0];
+      const dist = (
+        await computeDistance({
+          body: {
+            source: {
+              glon: source.glon!,
+              glat: source.glat!,
+              sy_dist: source.sy_dist!,
+            },
+            dest: {
+              glon: dest.glon!,
+              glat: dest.glat!,
+              sy_dist: dest.sy_dist!,
+            },
+          },
+        })
+      ).data;
+      console.log(dist);
+      const results = (
+        await searchJourneys({
+          body: {
+            source_planet: from,
+            destination_planet: to,
+            distance: dist?.distance_ly!,
+            cryo: true,
+          },
+        })
+      ).data;
+      console.log(results);
+      setTickets(results!);
+    })();
+  }, []);
 
   function fakeAirport(full: string): string {
     const words = full.split(" ", 3);
@@ -34,6 +70,7 @@ export default function SearchResults() {
   return (
     <div
       style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}
+      className="gap-5"
     >
       <div style={{ flex: 1 }}>
         <Header />
@@ -42,7 +79,7 @@ export default function SearchResults() {
         <SearchSummary />
       </div>
       <div className="flex-5 flex flex-row gap-5 mb-15 px-[2.5dvw]">
-        <div className="flex-3"></div>
+        <div className="flex-2"></div>
         <div className="flex-6 border border-white rounded-xl p-5 bg-black/10 backdrop-blur-[6px]">
           <div className="flex flex-col gap-5">
             {tickets.map((ticket) => {
@@ -54,11 +91,16 @@ export default function SearchResults() {
                   <span className="flex-1">{ticket.airline}</span>
                   <div className="flex-2 items-center flex">
                     <span>
-                      <p>{moment(new Date()).format("DD/MM/YYYY")}</p>
+                      {/*<p>{moment(new Date()).format("DD/MM/YYYY")}</p>*/}
                       <p>{fakeAirport(from)}</p>
                     </span>
                     <span className="inline-block mx-2">
-                      <span className="mx-10">{ticket.duration} years</span>
+                      <span className="mx-10 text-nowrap">
+                        {ticket.time_taken.toLocaleString("en", {
+                          maximumFractionDigits: 0,
+                        })}{" "}
+                        years
+                      </span>
                       <div className="flex flex-row items-center">
                         <div className="flex-10 border border-white border-dashed inline w-5 h-min mr-1"></div>
                         <img
@@ -69,17 +111,20 @@ export default function SearchResults() {
                       <span>&nbsp;</span>
                     </span>
                     <span>
-                      <p>
+                      {/*<p>
                         {moment(new Date())
-                          .add(moment.duration(ticket.duration, "years"))
+                          .add(moment.duration(ticket.time_taken, "years"))
                           .format("DD/MM/YYYY")}
-                      </p>
+                      </p>*/}
                       <p>{fakeAirport(to)}</p>
                     </span>
                   </div>
                   <div className="flex-1">
                     <p className="text-center mb-1">
-                      ₰{ticket.price.toLocaleString()}
+                      ₰
+                      {ticket.final_cost.toLocaleString("en", {
+                        maximumFractionDigits: 0,
+                      })}
                     </p>
                     <div className="border border-gray-400 rounded-xl py-1 px-3 bg-indigo-600 font-bold mt-auto mb-0 w-fit mx-auto hover:bg-indigo-700">
                       Buy
