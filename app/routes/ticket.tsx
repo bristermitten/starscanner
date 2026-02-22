@@ -2,7 +2,7 @@ import { useSearchParams } from "react-router";
 import type { Journey } from "~/client/gen";
 
 export default function Ticket() {
-	let [searchParams, setSearchParams] = useSearchParams();
+	const [searchParams, setSearchParams] = useSearchParams();
 
 	const journey: Journey = JSON.parse(searchParams.get("journey")!);
 
@@ -60,7 +60,11 @@ export default function Ticket() {
 						<td>978020137962</td>
 					</tr>
 				</table>
-				<img src="/barcode.svg" className="invert mt-15 mx-auto" />
+				<img
+					alt="barcode"
+					src="/barcode.svg"
+					className="invert mt-15 mx-auto"
+				/>
 			</div>
 			<div className="flex-1"></div>
 		</div>
