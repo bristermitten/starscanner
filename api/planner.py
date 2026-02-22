@@ -11,15 +11,17 @@ def travel_time(distance, velocity):
     return time_taken
 
 def travel_costs(distance, transports, transport, airline_modifier, cryo_status):
-    time_taken = travel_time(distance, transports[transport["velocity"]])
+    print(transport)
+    print()
+    time_taken = travel_time(distance, transports[transport]["velocity"])
     if cryo_status:
-        cost = transports[transport["maintenance"]] * time_taken + \
-               transports[transport["insurance"]] * time_taken + \
+        cost = transports[transport]["maintenance"] * time_taken + \
+               transports[transport]["insurance"]* time_taken + \
                CRYO_COST * time_taken
     else:
-        cost = transports[transport["living_cost"]] * time_taken + \
-        transports[transport["maintenance"]] * time_taken + \
-        transports[transport["insurance"]] * time_taken
+        cost = transports[transport]["living_cost"] * time_taken + \
+        transports[transport]["maintenance"] * time_taken + \
+        transports[transport]["insurance"] * time_taken
     return cost * airline_modifier, time_taken
 
 def get_journeys(query : JourneyQuery | None = None):
@@ -54,9 +56,9 @@ def get_journeys(query : JourneyQuery | None = None):
                        "airline_markup": cost_modifier,
                        "transport": transport,
                        "time_taken": time_taken,
-                       "maintenance": transport["maintenance"],
-                       "living_cost": transport["living_cost"],
-                       "insurance": transport["insurance"]}
+                       "maintenance": transports[transport]["maintenance"],
+                       "living_cost": transports[transport]["living_cost"],
+                       "insurance": transports[transport]["insurance"]}
             journeys.append(journey)
     return pd.DataFrame(journeys)
     
