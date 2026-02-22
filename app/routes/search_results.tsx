@@ -94,10 +94,10 @@ export default function SearchResults({ loaderData }: Route.ComponentProps) {
 
 	const airlinesParam = searchParams.get("airlines");
 	const shipsParam = searchParams.get("ships");
-	const maxPrice = searchParams.get("maxPrice") ?? "";
-	const minPrice = searchParams.get("minPrice") ?? "";
-	const maxTime = searchParams.get("maxTime") ?? "";
-	const minTime = searchParams.get("minTime") ?? "";
+	const maxPrice = Number(searchParams.get("maxPrice")) ?? "";
+	const minPrice = Number(searchParams.get("minPrice")) ?? "";
+	const maxTime = Number(searchParams.get("maxTime")) ?? "";
+	const minTime = Number(searchParams.get("minTime")) ?? "";
 
 	const selectedAirlines = Object.fromEntries(
 		DEFAULT_AIRLINES.map((a) => [
@@ -184,7 +184,7 @@ export default function SearchResults({ loaderData }: Route.ComponentProps) {
 		return code.join("").toUpperCase();
 	}
 
-	const [widthRef, { width: midWidth, height: midHeight }] = useMeasure();
+	const [widthRef, { width: midWidth }] = useMeasure();
 
 	return (
 		<div

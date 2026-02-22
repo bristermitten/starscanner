@@ -13,7 +13,7 @@ for (const url of urls) {
 			signal: AbortSignal.timeout(3000),
 		});
 		if (res.ok) {
-			const text = await res.text();
+			await res.text();
 			workingUrl = url;
 			break;
 		}

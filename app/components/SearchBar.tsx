@@ -1,14 +1,6 @@
-import {
-	Combobox,
-	ComboboxInput,
-	ComboboxOption,
-	ComboboxOptions,
-} from "@headlessui/react";
+import { ComboboxOption } from "@headlessui/react";
 import { useQuery } from "@tanstack/react-query";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import type React from "react";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { Controller, useForm } from "react-hook-form";
 import { FaSearch } from "react-icons/fa";
 import type { PlanetQuery } from "~/client/client";
@@ -143,7 +135,11 @@ export const SearchBar = ({
 					<span className="inline-block mx-2 h-full items-center">
 						<div className="flex flex-row items-center h-full">
 							<div className="flex-10 border border-white border-dashed inline w-5 h-min mr-1"></div>
-							<img src="/spaceship.svg" className="invert inline h-4" />
+							<img
+								alt="spaceship"
+								src="/spaceship.svg"
+								className="invert inline h-4"
+							/>
 						</div>
 					</span>
 				) : (
