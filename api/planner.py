@@ -48,6 +48,7 @@ def get_journeys(query : JourneyQuery | None = None):
     max_cost = unpacked["max_cost"]
     max_time = unpacked["max_time"]
     cryo = unpacked["cryo"]
+    target_airlines = unpacked["airlines"]
     transports = {"Explorer 19 Shuttle": {"velocity": 16.5, "base_cost": 0.08, "living_cost": 0.1, "insurance": 0.02}, 
                  "Turing Speeder": {"velocity": 150.0, "base_cost": 1, "living_cost": 4, "insurance": 0.3}, 
                  "VX-A3 Slingshot": {"velocity": 7e3, "base_cost": 1000, "living_cost": 17, "insurance": 200}, 
@@ -60,7 +61,7 @@ def get_journeys(query : JourneyQuery | None = None):
             "Carrington Luxe": 1.5,
             "Beltrans AG": 0.4}
     journeys = []
-    for airline in airlines.keys():
+    for airline in target_airlines:
         for transport in transports.keys():
             if airline == "Galactinomical" or airline == "Beltrans AG":
                 if transport == "Gen 1 Warper" or transport == "Deep Space 10 Fusion Shuttle" or transport == "VX-A3 Slingshot":

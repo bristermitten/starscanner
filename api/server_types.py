@@ -82,6 +82,7 @@ class JourneyQuery(BaseModel):
     cryo: bool = Field(description="Whether or not the customer want to be cryogenically suspended")
     max_cost: float = Field(description="Filters flights that are above this cost")
     max_time: float = Field(description="Filters flights that take longer than this time")
+    airlines: list[str] = Field(description="List flights only from these airlines")
 
 class Journey(BaseModel):
      source_planet: str = Field(description="Planet you wish to travel from")
