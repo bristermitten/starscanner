@@ -36,17 +36,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body>
+      <body className="min-h-screen">
         <StarBackground>{children}</StarBackground>
         <ScrollRestoration />
         <Scripts />
-        <div className="mx-auto w-[95dvw] border-white border rounded-xl mb-5 bg-black/10 backdrop-blur-sm py-2 px-5">
+        <div className="mx-auto mt-auto bottom-5 ml-[2.5dvw] w-[95dvw] border-white border rounded-xl mb-5 bg-black/10 backdrop-blur-sm py-2 px-5">
           <p>
             Shooting Star by HA TAE WOONG from{" "}
             <a
               href="https://thenounproject.com/browse/icons/term/shooting-star/"
               target="_blank"
-              title="Shooting Star Icons" rel="noopener"
+              title="Shooting Star Icons"
+              rel="noopener"
             >
               Noun Project
             </a>{" "}
@@ -57,7 +58,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <a
               href="https://thenounproject.com/browse/icons/term/spaceship/"
               target="_blank"
-              title="spaceship Icons" rel="noopener"
+              title="spaceship Icons"
+              rel="noopener"
             >
               Noun Project
             </a>{" "}

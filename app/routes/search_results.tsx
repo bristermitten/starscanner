@@ -1,6 +1,6 @@
 import moment from "moment";
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { computeDistance, type Journey, searchJourneys } from "~/client/gen";
 import Header from "~/components/Header";
 import { SearchBar } from "~/components/SearchBar";
@@ -273,7 +273,15 @@ export default function SearchResults() {
                           className="invert inline h-4"
                         />
                       </div>
-                      <span>&nbsp;</span>
+                      <div className="w-full text-center">
+                        <span className="text-center w-full mx-auto">
+                          Survival{" "}
+                          {(ticket.survival * 100).toLocaleString("en", {
+                            maximumFractionDigits: 0,
+                          })}
+                          %
+                        </span>
+                      </div>
                     </span>
                     <span>
                       {/*<p>
@@ -291,9 +299,12 @@ export default function SearchResults() {
                         maximumFractionDigits: 0,
                       })}
                     </p>
-                    <div className="border border-gray-400 rounded-xl py-1 px-3 bg-indigo-600 font-bold mt-auto mb-0 w-fit  mr-0  ml-auto self-end hover:bg-indigo-700">
+                    <Link
+                      to={`/ticket?journey=${JSON.stringify(ticket)}`}
+                      className="block border border-gray-400 rounded-xl py-1 px-3 bg-indigo-600 font-bold mt-auto mb-0 w-fit  mr-0  ml-auto hover:bg-indigo-700"
+                    >
                       <span>Buy</span>
-                    </div>
+                    </Link>
                   </div>
                 </div>
               );

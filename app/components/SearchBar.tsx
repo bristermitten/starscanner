@@ -38,7 +38,6 @@ export const SearchBar = ({
   loading,
   defaultValues,
   compact,
-  portalRef,
 }: {
   onSubmit: (inputs: SearchBarProps) => void;
   isExploreMode: boolean;
@@ -49,7 +48,6 @@ export const SearchBar = ({
     destinationPlanet: string;
   };
   compact: boolean;
-  portalRef: React.RefObject<null>;
 }) => {
   const {
     control,
@@ -207,22 +205,26 @@ export const SearchBar = ({
                   compact={isExploreMode || compact}
                   planetOptions={planetNames}
                   extraOptions={
-                    <ComboboxOption
-                      value={EXPLORE_OPTION}
-                      className={({ focus }) =>
-                        `px-4 py-2 cursor-pointer text-white font-semibold ${focus ? "bg-purple-700" : "bg-purple-900/40"}`
-                      }
-                    >
-                      <div className="flex flex-col">
-                        <div className="flex items-center gap-2">
-                          <FaSearch /> Explore Everywhere
+                    compact ? (
+                      <span />
+                    ) : (
+                      <ComboboxOption
+                        value={EXPLORE_OPTION}
+                        className={({ focus }) =>
+                          `px-4 py-2 cursor-pointer text-white font-semibold ${focus ? "bg-purple-700" : "bg-purple-900/40"}`
+                        }
+                      >
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-2">
+                            <FaSearch /> Explore Everywhere
+                          </div>
+                          <div className="text-xs text-gray-300 mt-1 font-normal">
+                            Pick some criteria and we'll show you all the places
+                            you can go!
+                          </div>
                         </div>
-                        <div className="text-xs text-gray-300 mt-1 font-normal">
-                          Pick some criteria and we'll show you all the places
-                          you can go!
-                        </div>
-                      </div>
-                    </ComboboxOption>
+                      </ComboboxOption>
+                    )
                   }
                 />
               )}
