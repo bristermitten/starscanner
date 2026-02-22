@@ -1,11 +1,11 @@
 import logging
 import math
+from typing import Annotated
 
-from fastapi import Depends, FastAPI
+from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.routing import APIRoute
 from planner import get_journeys
-from pydantic import BaseModel, Field
 from scanner import galactic_distance, get_planets
 from server_types import (
     DistanceRequest,
@@ -45,8 +45,8 @@ def use_route_names_as_operation_ids(app: FastAPI) -> None:
             route.operation_id = route.name
 
 
-@app.post("/planets", response_model=list[Planet])
-def search_planets(query: PlanetQuery) -> list[Planet]:
+@app.get("/planets", response_model=list[Planet])
+def search_planets(query: Annotated[PlanetQuery, Query()]) -> list[Planet]:
     logger.info("Searching planets with query: %s", query.model_dump(exclude_none=True))
     df = get_planets(query)
     if df is None:
@@ -72,7 +72,7 @@ def search_journeys(query: JourneyQuery) -> list[Journey]:
         return []
     records = df.to_dict(orient="records")
     logger.info("Returning %d journeys", len(records))
-    return [Journey(**row) for row in records] # type: ignore[arg-type]
+    return [Journey(**row) for row in records]  # type: ignore[arg-type]
 
 
 @app.post("/distance")

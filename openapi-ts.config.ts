@@ -33,5 +33,6 @@ export default defineConfig({
 			runtimeConfigPath: "~/client/client",
 		},
 		"@hey-api/sdk",
+		{ name: "@tanstack/react-query", queryKeys: true, queryOptions: true },
 	],
 });

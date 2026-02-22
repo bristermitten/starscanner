@@ -5,4 +5,5 @@ export default [
 	route("planets", "./routes/planets.tsx"),
 	route("planet/:name", "./routes/planet.tsx"),
 	route("results", "routes/search_results.tsx"),
+	route("explore", "routes/explore.tsx"),
 ] satisfies RouteConfig;

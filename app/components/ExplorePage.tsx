@@ -1,6 +1,7 @@
 import { Fieldset, Legend } from "@headlessui/react";
 import type React from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { PlanetQuery } from "~/client/client";
 import { BlurredItem } from "~/components/BlurredItem";
 
 const STAR_TYPES = [
@@ -107,6 +108,94 @@ export type ExploreFilters = {
 	orbitTypes: OrbitTypeKey[];
 	gravityLevels: GravityLevelKey[];
 };
+
+// Ranges for each temperature bucket
+const TEMP_RANGES: Record<TempBucketKey, [number, number]> = {
+	frozen: [0, 200],
+	cool: [200, 400],
+	warm: [400, 700],
+	scorching: [700, 100_000],
+};
+
+// Ranges for each planet type, in Earth radii
+const RADE_RANGES: Record<PlanetTypeKey, [number, number]> = {
+	terrestrial: [0, 1.25],
+	superearth: [1.25, 2],
+	neptunian: [2, 6],
+	giant: [6, 100],
+};
+
+// Ranges for number of planets in the system
+const PNUM_RANGES: Record<SystemSizeKey, [number, number]> = {
+	solo: [1, 1],
+	small: [2, 3],
+	busy: [4, 100],
+};
+
+// Ranges for number of stars in the system
+const SNUM_RANGES: Record<StarCountKey, [number, number]> = {
+	single: [1, 1],
+	binary: [2, 100],
+};
+
+// ranges for surface gravity in m/s^2
+const GRAVITY_RANGES: Record<GravityLevelKey, [number, number]> = {
+	low: [0, 4.9],
+	moderate: [4.9, 14.7],
+	heavy: [14.7, 29.4],
+	crushing: [29.4, 1000],
+};
+
+// Ranges for orbital eccentricity
+const ECCEN_RANGES: Record<OrbitTypeKey, [number, number]> = {
+	circular: [0, 0.1],
+	elliptical: [0.1, 1],
+};
+
+// Merge multiple ranges into a single encompassing range
+function mergeRanges(ranges: [number, number][]): [number, number] | undefined {
+	if (ranges.length === 0) return undefined;
+	return [
+		Math.min(...ranges.map((r) => r[0])),
+		Math.max(...ranges.map((r) => r[1])),
+	];
+}
+
+export function filtersToQuery(filters: ExploreFilters): PlanetQuery {
+	const query: PlanetQuery = {};
+
+	// Star spectral type uses an exact match so we can only support filtering one at a time
+	// if multiple are selected we can just let client handle it
+	if (filters.starTypes.length === 1) {
+		query.st_spectype = filters.starTypes[0];
+	}
+
+	const eqtRanges = filters.tempBuckets.map((k) => TEMP_RANGES[k]);
+	const eqt = mergeRanges(eqtRanges);
+	if (eqt) query.pl_eqt = eqt;
+
+	const radeRanges = filters.planetTypes.map((k) => RADE_RANGES[k]);
+	const rade = mergeRanges(radeRanges);
+	if (rade) query.pl_rade = rade;
+
+	const pnumRanges = filters.systemSizes.map((k) => PNUM_RANGES[k]);
+	const pnum = mergeRanges(pnumRanges);
+	if (pnum) query.sy_pnum = pnum;
+
+	const snumRanges = filters.starCounts.map((k) => SNUM_RANGES[k]);
+	const snum = mergeRanges(snumRanges);
+	if (snum) query.sy_snum = snum;
+
+	const gravRanges = filters.gravityLevels.map((k) => GRAVITY_RANGES[k]);
+	const grav = mergeRanges(gravRanges);
+	if (grav) query.gravity = grav;
+
+	const eccenRanges = filters.orbitTypes.map((k) => ECCEN_RANGES[k]);
+	const eccen = mergeRanges(eccenRanges);
+	if (eccen) query.pl_orbeccen = eccen;
+
+	return query;
+}
 
 type Tagline = { text: string; sub?: string };
 
@@ -280,7 +369,9 @@ const ChipGroup = <T extends string>({
 	</div>
 );
 
-export const ExplorePage: React.FC = () => {
+export const ExplorePage: React.FC<{
+	onChange?: (query: PlanetQuery, filters: ExploreFilters) => void;
+}> = ({ onChange }) => {
 	const [starTypes, setStarTypes] = useState<StarTypeKey[]>([]);
 	const [tempBuckets, setTempBuckets] = useState<TempBucketKey[]>([]);
 	const [planetTypes, setPlanetTypes] = useState<PlanetTypeKey[]>([]);
@@ -316,6 +407,10 @@ export const ExplorePage: React.FC = () => {
 
 	const taglines = useMemo(() => getTaglines(filters), [filters]);
 	const warnings = useMemo(() => getWarnings(filters), [filters]);
+
+	useEffect(() => {
+		onChange?.(filtersToQuery(filters), filters);
+	}, [filters, onChange]);
 
 	return (
 		<BlurredItem>

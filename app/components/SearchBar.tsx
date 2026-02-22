@@ -4,16 +4,20 @@ import {
 	ComboboxOption,
 	ComboboxOptions,
 } from "@headlessui/react";
+import { useQuery } from "@tanstack/react-query";
 import type React from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { FaSearch } from "react-icons/fa";
+import type { PlanetQuery } from "~/client/client";
+import { searchPlanetsOptions } from "~/client/gen/@tanstack/react-query.gen";
 import { BlurredItem } from "~/components/BlurredItem";
 import { ExplorePage } from "~/components/ExplorePage";
 
 export type SearchBarProps = {
 	homePlanet: string;
 	destinationPlanet: string;
+	exploreQuery?: PlanetQuery;
 };
 
 const PLANET_OPTIONS = [
@@ -154,45 +158,16 @@ const Tooltip = ({ text }: { text: string }) => (
 	</div>
 );
 
-/**
- * Scroll-aware gradient overlay: shows a fade at the bottom when there's more to scroll,
- * disappears when the user reaches the end.
- */
-function useScrollFade(ref: React.RefObject<HTMLDivElement | null>) {
-	const [showFade, setShowFade] = useState(false);
-
-	const check = useCallback(() => {
-		const el = ref.current;
-		if (!el) return;
-		const hasOverflow = el.scrollHeight > el.clientHeight + 4;
-		const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
-		setShowFade(hasOverflow && !atBottom);
-	}, [ref]);
-
-	useEffect(() => {
-		const el = ref.current;
-		if (!el) return;
-		check();
-		el.addEventListener("scroll", check, { passive: true });
-		const ro = new ResizeObserver(check);
-		ro.observe(el);
-		return () => {
-			el.removeEventListener("scroll", check);
-			ro.disconnect();
-		};
-	}, [ref, check]);
-
-	return showFade;
-}
-
 export const SearchBar = ({
 	onSubmit,
 	isExploreMode,
 	onExploreModeChange,
+	loading,
 }: {
 	onSubmit: (inputs: SearchBarProps) => void;
 	isExploreMode: boolean;
 	onExploreModeChange: (v: boolean) => void;
+	loading?: boolean;
 }) => {
 	const {
 		control,
@@ -207,18 +182,37 @@ export const SearchBar = ({
 		},
 	});
 
+	const exploreQueryRef = useRef<PlanetQuery>({});
+	const [exploreQuery, setExploreQuery] = useState<PlanetQuery>({});
 	const destinationInputRef = useRef<HTMLInputElement | null>(null);
-	const exploreScrollRef = useRef<HTMLDivElement | null>(null);
-	const showScrollFade = useScrollFade(exploreScrollRef);
+
+	const { data: prefetchData, isFetching: prefetching } = useQuery({
+		...searchPlanetsOptions({ query: exploreQuery }),
+		enabled: isExploreMode,
+		staleTime: 30_000,
+	});
+	const prefetchCount =
+		isExploreMode && prefetchData ? prefetchData.length : null;
 
 	const openDestinationSearch = () => {
 		onExploreModeChange(false);
 		requestAnimationFrame(() => destinationInputRef.current?.focus());
 	};
 
+	const handleExploreChange = useCallback((query: PlanetQuery) => {
+		exploreQueryRef.current = query;
+		setExploreQuery(query);
+	}, []);
+
 	return (
 		<form
-			onSubmit={handleSubmit(onSubmit)}
+			onSubmit={handleSubmit((data) =>
+				onSubmit(
+					isExploreMode
+						? { ...data, exploreQuery: exploreQueryRef.current }
+						: data,
+				),
+			)}
 			className="flex flex-col gap-4 w-full max-w-5xl px-4"
 		>
 			<div className="flex gap-6 items-end">
@@ -327,32 +321,30 @@ export const SearchBar = ({
 			</div>
 
 			{isExploreMode && (
-				<div className="relative rounded-xl border border-white/10 bg-black/40 text-white text-sm">
-					<div
-						ref={exploreScrollRef}
-						className="p-2 max-h-[70vh] overflow-y-auto scroll-smooth"
-					>
-						<ExplorePage />
-					</div>
-					<div
-						className={`pointer-events-none absolute bottom-0 left-0 right-0 h-16 rounded-b-xl bg-linear-to-t from-black/80 via-black/40 to-transparent transition-opacity duration-300 ${
-							showScrollFade ? "opacity-100" : "opacity-0"
-						}`}
-					>
-						<div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-white/50 text-xs flex flex-col items-center gap-0.5">
-							<span>Scroll for more</span>
-							<span className="animate-bounce">↓</span>
-						</div>
-					</div>
+				<div className="rounded-xl border border-white/10 bg-black/40 text-white text-sm p-2">
+					<ExplorePage onChange={handleExploreChange} />
 				</div>
 			)}
 
 			<button
 				type="submit"
-				className="px-10 py-2 bg-linear-to-r from-blue-500 via-purple-500 to-blue-500 bg-size-[200%_100%] hover:bg-right text-white text-lg font-bold rounded-xl transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-purple-400 shadow-lg shadow-purple-500/20 hover:shadow-purple-500/40 flex items-center justify-center gap-3 mx-auto"
+				disabled={loading}
+				className="px-10 py-2 bg-linear-to-r from-blue-500 via-purple-500 to-blue-500 bg-size-[200%_100%] hover:bg-right text-white text-lg font-bold rounded-xl transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-purple-400 shadow-lg shadow-purple-500/20 hover:shadow-purple-500/40 flex items-center justify-center gap-3 mx-auto disabled:opacity-60 disabled:cursor-not-allowed"
 			>
-				<FaSearch className="text-base" />
-				{isExploreMode ? "Explore" : "Search"}
+				{loading ? (
+					<>Loading...</>
+				) : (
+					<>
+						<FaSearch className="text-base" />
+						{isExploreMode
+							? prefetching
+								? "Counting..."
+								: prefetchCount !== null
+									? `Explore (${prefetchCount} planet${prefetchCount === 1 ? "" : "s"})`
+									: "Explore"
+							: "Search"}
+					</>
+				)}
 			</button>
 		</form>
 	);
