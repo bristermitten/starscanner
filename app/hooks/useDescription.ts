@@ -11,16 +11,25 @@ export { STALE_TIME as DESCRIPTION_STALE_TIME };
  * splitting the description by newlines and rendering each line as markdown.
  * @param query
  */
-export function useDescriptionLines(query: UseQueryResult<string, unknown>) {
-	const data: ReactNode[] =
-		query.data
-			?.split("\n")
-			.filter((line) => line.trim())
-			.map((line) =>
-				createElement(Markdown, { key: line.slice(0, 10) }, line),
-			) ?? [];
+export function useDescriptionLines(
+  query: UseQueryResult<string, unknown>,
+  planetName: string,
+) {
+  const data: ReactNode[] =
+    query.data
+      ?.split("\n")
+      .filter((line) => line.trim())
+      .map((line, i) =>
+        createElement(
+          Markdown,
+          {
+            key: line.slice(0, 10) + planetName + i,
+          },
+          line,
+        ),
+      ) ?? [];
 
-	return { ...query, data } as Omit<typeof query, "data"> & {
-		data: ReactNode[];
-	};
+  return { ...query, data } as Omit<typeof query, "data"> & {
+    data: ReactNode[];
+  };
 }

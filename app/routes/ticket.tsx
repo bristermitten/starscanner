@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import type { Journey } from "~/client/gen";
 
 export default function Ticket() {
@@ -64,7 +64,13 @@ export default function Ticket() {
 					alt="barcode"
 					src="/barcode.svg"
 					className="invert mt-15 mx-auto"
-				/>
+				/>{" "}
+				<Link
+					to={`/planet/${journey.destination_planet}`}
+					className="block border border-gray-400 rounded-xl py-1 px-3 bg-indigo-600 font-bold my-10  w-fit  mx-auto hover:bg-indigo-700"
+				>
+					<span>Find out more about your destination</span>
+				</Link>
 			</div>
 			<div className="flex-1"></div>
 		</div>

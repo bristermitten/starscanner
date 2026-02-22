@@ -156,7 +156,7 @@ def explain_planet(features: Planet) -> str:
 
 def _query_to_cache_key(query: PlanetQuery) -> str:
     """Convert PlanetQuery to a hashable cache key."""
-    dump = query.model_dump(exclude_none=True, exclude={"gravity"})
+    dump = query.model_dump(exclude_none=True)
     return hashlib.md5(json.dumps(dump, sort_keys=True).encode()).hexdigest()
 
 
@@ -210,6 +210,7 @@ def get_planets(query: PlanetQuery = PlanetQuery()) -> list[Planet]:
         conn.row_factory = sqlite3.Row
         cursor = conn.execute(query_str)
         result = [Planet(**dict(row)) for row in cursor.fetchall()]
+        print([res.gravity for res in result])
         get_planets._cache[cache_key] = result  # pyright: ignore[reportFunctionMemberAccess]
         return result
 
@@ -358,15 +359,15 @@ def explain_star(features: Star) -> str:
 
     details = []
     if st_mass is not None:
-        details.append(f"mass: {st_mass:.2f} M☉")
+        details.append(f"Mass: {st_mass:.2f} M☉")
     if st_rad is not None:
-        details.append(f"radius: {st_rad:.2f} R☉")
+        details.append(f"Radius: {st_rad:.2f} R☉")
     if st_lum is not None:
-        details.append(f"luminosity: {st_lum:.2f} L☉")
+        details.append(f"Luminosity: {st_lum:.2f} L☉")
     if st_teff is not None:
-        details.append(f"temperature: {st_teff:.0f} K")
+        details.append(f"Temperature: {st_teff:.0f} K")
     if sy_dist is not None:
-        details.append(f"distance: {sy_dist * PSC_TO_LY:.1f} ly")
+        details.append(f"Distance: {sy_dist * PSC_TO_LY:.1f} ly")
 
     details_text = (
         "\n".join(details)
@@ -376,7 +377,7 @@ def explain_star(features: Star) -> str:
 
     return (
         f"{hostname} is {spec_desc}, {temp_desc}.{size_desc}{age_desc}{system_desc}{planet_desc} "
-        f"Key stats: {details_text}."
+        f"\n**Key stats**: {details_text}."
     )
 
 
