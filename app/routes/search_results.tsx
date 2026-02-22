@@ -200,7 +200,13 @@ export default function SearchResults({ loaderData }: Route.ComponentProps) {
 					style={{ width: midWidth! }}
 				>
 					<SearchBar
-						onSubmit={(inputs) => {}}
+						onSubmit={(inputs) => {
+							setSearchParams((params) => {
+								params.set("src", inputs.homePlanet);
+								params.set("to", inputs.destinationPlanet);
+								return params;
+							});
+						}}
 						defaultValues={{ homePlanet: from, destinationPlanet: to }}
 						isExploreMode={false}
 						onExploreModeChange={() => {}}
@@ -370,7 +376,10 @@ export default function SearchResults({ loaderData }: Route.ComponentProps) {
 							Get results from all the top hotel sites right here on
 							Starscanner.
 						</p>
-						<button className="border border-gray-400 rounded-xl py-1 px-3 bg-indigo-600 font-bold mt-5 w-fit mx-auto hover:bg-indigo-700">
+						<button
+							type="button"
+							className="border border-gray-400 rounded-xl py-1 px-3 bg-indigo-600 font-bold mt-5 w-fit mx-auto hover:bg-indigo-700"
+						>
 							Explore hotels
 						</button>
 					</div>
