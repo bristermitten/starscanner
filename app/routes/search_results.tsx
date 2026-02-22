@@ -18,7 +18,7 @@ export default function SearchResults() {
     "Beltrans AG",
   ];
 
-  let [selectedAirlines, setSelectedAirlines] = useState(
+  const [selectedAirlines, setSelectedAirlines] = useState(
     Object.fromEntries(airlines.map((x) => [x, true])),
   );
 
@@ -30,16 +30,16 @@ export default function SearchResults() {
     "Gen 1 Warper",
   ];
 
-  let [selectedShips, setSelectedShips] = useState(
+  const [selectedShips, setSelectedShips] = useState(
     Object.fromEntries(ship_types.map((x) => [x, true])),
   );
 
-  let [minPrice, setMinPrice] = useState<number | null>(null);
-  let [maxPrice, setMaxPrice] = useState<number | null>(null);
-  let [minTime, setMinTime] = useState<number | null>(null);
-  let [maxTime, setMaxTime] = useState<number | null>(null);
+  const [minPrice, setMinPrice] = useState<number | null>(null);
+  const [maxPrice, setMaxPrice] = useState<number | null>(null);
+  const [minTime, setMinTime] = useState<number | null>(null);
+  const [maxTime, setMaxTime] = useState<number | null>(null);
 
-  let [tickets, setTickets] = useState<Journey[]>([]);
+  const [tickets, setTickets] = useState<Journey[]>([]);
 
   const [searchParams, setSearchParams] = useSearchParams();
   let from = searchParams.get("src")!;
@@ -87,9 +87,9 @@ export default function SearchResults() {
 
   function fakeAirport(full: string): string {
     const words = full.split(" ", 3);
-    let code = ["", "", ""];
+    const code = ["", "", ""];
     let word = 0;
-    let in_word = [0, 0, 0];
+    const in_word = [0, 0, 0];
     while (code.map((x) => x.length).reduce((x, y) => x + y) < 3) {
       if (in_word[word] < words[word].length) {
         code[word] += words[word][in_word[word]];
@@ -170,7 +170,7 @@ export default function SearchResults() {
                       name={ship_type}
                       checked={selectedShips[ship_type]}
                       onChange={(x) => {
-                        let ships = selectedShips;
+                        const ships = selectedShips;
                         ships[ship_type] = x.currentTarget.checked;
                         setSelectedShips(ships);
                       }}
@@ -193,7 +193,7 @@ export default function SearchResults() {
                       name={airline}
                       checked={selectedAirlines[airline]}
                       onChange={(x) => {
-                        let airlines = selectedAirlines;
+                        const airlines = selectedAirlines;
                         airlines[airline] = x.target.checked;
                         setSelectedAirlines(airlines);
                       }}

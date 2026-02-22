@@ -46,7 +46,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <a
               href="https://thenounproject.com/browse/icons/term/shooting-star/"
               target="_blank"
-              title="Shooting Star Icons"
+              title="Shooting Star Icons" rel="noopener"
             >
               Noun Project
             </a>{" "}
@@ -57,7 +57,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <a
               href="https://thenounproject.com/browse/icons/term/spaceship/"
               target="_blank"
-              title="spaceship Icons"
+              title="spaceship Icons" rel="noopener"
             >
               Noun Project
             </a>{" "}
