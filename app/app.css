@@ -1,16 +1,28 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Ioskeley Mono";
+  src: url(assets/fonts/IoskeleyMono_Regular.ttf);
+  font-weight: normal;
+}
+
+@font-face {
+  font-family: "Ioskeley Mono";
+  src: url(assets/fonts/IoskeleyMono_Bold.ttf);
+  font-weight: bold;
+}
+
 @theme {
-	--font-sans:
-		"Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-		"Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans:
+    "Ioskeley Mono", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
 html,
 body {
-	@apply bg-white dark:bg-gray-950;
+  @apply bg-white dark:bg-gray-950;
 
-	@media (prefers-color-scheme: dark) {
-		color-scheme: dark;
-	}
+  @media (prefers-color-scheme: dark) {
+    color-scheme: dark;
+  }
 }

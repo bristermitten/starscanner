@@ -1,59 +1,63 @@
+import hashlib
+import json
 import logging
+import sqlite3
 
-import pyvo as vo # type: ignore[import-untyped]
-import pandas as pd
 import numpy as np
 
-from server_types import PlanetQuery, GalacticCoord
+from server_types import Planet, PlanetQuery, Star, StarQuery, GalacticCoord
 
-base_url = "https://exoplanetarchive.ipac.caltech.edu/TAP"
-service = vo.dal.TAPService(base_url)
 
 logger = logging.getLogger(__name__)
 
 PSC_TO_LY = 3.26156
 K_TO_C = -273.15
-EARTH_MASS = 5.972e+24
+EARTH_MASS = 5.972e24
 EARTH_RADIUS = 6371
-G = 6.6743e-11      # This is the gravitational constant, whatever that is
+G = 6.6743e-11  # This is the gravitational constant, whatever that is
 
-def galactic_to_cartesian(l, b, d):
-    x = d * np.cos(b) * np.cos(l)
-    y = d * np.cos(b) * np.sin(l)
-    z = d * np.sin(b)
+COLUMNS = "pl_name, hostname, pl_letter, discoverymethod, disc_year, disc_facility, pl_rade, pl_masse, pl_dens, pl_eqt, pl_orbper, pl_orbsmax, pl_orbeccen, pl_orbincl, st_teff, st_rad, st_mass, st_age, st_spectype, st_lum, sy_snum, sy_pnum, sy_dist, glat, glon, ra, dec, cb_flag"
+
+
+def galactic_to_cartesian(long, lat, sy_dist):
+    x = sy_dist * np.cos(lat) * np.cos(long)
+    y = sy_dist * np.cos(lat) * np.sin(long)
+    z = sy_dist * np.sin(lat)
     return x, y, z
+
 
 def galactic_distance(source: GalacticCoord, dest: GalacticCoord) -> float:
     """Compute the galactic distance between two celestial objects in lightyears."""
     x_s, y_s, z_s = galactic_to_cartesian(source.glon, source.glat, source.sy_dist)
     x_d, y_d, z_d = galactic_to_cartesian(dest.glon, dest.glat, dest.sy_dist)
-    d = np.sqrt((x_s - x_d)**2 + (y_s - y_d)**2 + (z_s - z_d)**2)
+    d = np.sqrt((x_s - x_d) ** 2 + (y_s - y_d) ** 2 + (z_s - z_d) ** 2)
     return d * PSC_TO_LY
+
 
 def get_gravity(planet):
     M = planet["pl_masse"] * EARTH_MASS
     R = planet["pl_rade"] * EARTH_RADIUS
-    return (M * G) / R**2 
+    return (M * G) / R**2
 
 
-def explain_planet(features: dict | pd.Series) -> str:
+def explain_planet(features: Planet) -> str:
     """Build an interesting, human-readable explanation from planet features."""
-    data = dict(features)
 
-    pl_name = data.get("pl_name") or "This world"
-    hostname = data.get("hostname")
-    pl_orbper = data.get("pl_orbper")
-    pl_rade = data.get("pl_rade")
-    pl_masse = data.get("pl_masse")
-    pl_eqt = data.get("pl_eqt")
-    sy_dist = data.get("sy_dist")
-
-    if data.get("gravity") is not None:
-        gravity = data.get("gravity")
-    elif pl_masse is not None and pl_rade is not None and pl_rade != 0:
+    pl_name = features.pl_name or "This world"
+    hostname = features.hostname or ""
+    pl_orbper = features.pl_orbper
+    pl_rade = features.pl_rade
+    pl_masse = features.pl_masse
+    pl_eqt = features.pl_eqt
+    sy_dist = features.sy_dist
+    gravity = features.gravity
+    if (
+        gravity is None
+        and pl_masse is not None
+        and pl_rade is not None
+        and pl_rade != 0
+    ):
         gravity = get_gravity({"pl_masse": pl_masse, "pl_rade": pl_rade})
-    else:
-        gravity = None
 
     if pl_eqt is None:
         climate = "its climate is still a mystery"
@@ -98,12 +102,16 @@ def explain_planet(features: dict | pd.Series) -> str:
     if gravity is not None:
         details.append(f"surface gravity: {gravity:.2f} m/s²")
     if pl_eqt is not None:
-        details.append(f"equilibrium temperature: {pl_eqt:.1f} K ({pl_eqt + K_TO_C:.1f} °C)")
+        details.append(
+            f"equilibrium temperature: {pl_eqt:.1f} K ({pl_eqt + K_TO_C:.1f} °C)"
+        )
     if sy_dist is not None:
         details.append(f"distance from Earth: {sy_dist * PSC_TO_LY:.1f} ly")
 
     host_text = f"orbiting {hostname}" if hostname else "orbiting its host star"
-    details_text = "; ".join(details) if details else "no detailed physical measurements yet"
+    details_text = (
+        "; ".join(details) if details else "no detailed physical measurements yet"
+    )
 
     return (
         f"{pl_name} is a {size_class} exoplanet {host_text}. "
@@ -111,69 +119,236 @@ def explain_planet(features: dict | pd.Series) -> str:
         f"Key stats: {details_text}."
     )
 
-def get_planets(query : PlanetQuery | None = None) -> pd.DataFrame | None:
+
+def _query_to_cache_key(query: PlanetQuery) -> str:
+    """Convert PlanetQuery to a hashable cache key."""
+    dump = query.model_dump(exclude_none=True, exclude={"gravity"})
+    return hashlib.md5(json.dumps(dump, sort_keys=True).encode()).hexdigest()
+
+
+def get_planets(query: PlanetQuery = PlanetQuery()) -> list[Planet]:
     """
     Returns all planets that satisfy the given keyword arguments. All tuple keywords are the respective minimum and maximum
     value for that parameter, and it is inclusive.
-
-    :param str pl_name: The name of the exoplanet.
-    :param str hostname: The name of the host stellar system.
-    :param tuple sy_snum: The number of stars in the system.
-    :param tuple sy_pnum: The number of planets in the system.
-    :param int cb_flag: A flag that indicates if the planet orbits a binary system.
-    :param tuple pl_orbper: Time the planet takes to make a complete orbit of the host system in days.
-    :param tuple pl_rade: Length of the line segment from the centre of the planet to its surface, measured in units of radius of the Earth.
-    :param tuple pl_masse: The amount of matter in the planet measured in units of Earth masses.
-    :param tuple pl_eqt: The equiblibrium temperature of the planet as modeled by a black body heated only by its host star, given in Kelvins.
-    :param str st_spectype: Classification of the star based on their spectral characteristics, using the Morgan-Keenan system.
-    :param tuple st_age: The age of the host star, given in Giga years.
     """
-    conditions = []            
-                                                                                                                                                                 
-    for key, value in query.model_dump(exclude_none=True).items() if query else {}:
-          if isinstance(value, str):
-              conditions.append(f"{key} = '{value}'")
-          elif isinstance(value, tuple):
-              conditions.append(f"{key} BETWEEN {value[0]} AND {value[1]}")
-          elif isinstance(value, int):
-              conditions.append(f"{key} = {value}")
+    cache_key = _query_to_cache_key(query)
 
-    columns = ", ".join([
-        "pl_name", "hostname", "pl_letter", "discoverymethod", "disc_year", "disc_facility",
-        "pl_rade", "pl_masse", "pl_dens", "pl_eqt", "pl_orbper", "pl_orbsmax", "pl_orbeccen", "pl_orbincl",
-        "st_teff", "st_rad", "st_mass", "st_age", "st_spectype", "st_lum",
-        "sy_snum", "sy_pnum", "sy_dist", "glat", "glon", "ra", "dec",
-        "cb_flag",
-    ])
-    if len(conditions) == 0:
-        query_str = f"""
-        SELECT
-            TOP 10 {columns}
-        FROM
-            pscomppars
-        """
-    else:
-        conditions = " AND ".join(conditions)
-        query_str = f"""
-        SELECT
-            {columns}
-        FROM
-            pscomppars
-        WHERE
-            {conditions}
-        """
-    results = service.search(query_str) # type: ignore[call-arg]
-    table = results.to_table()
-    df = table.to_pandas()
-    logger.info(table)
-    df["gravity"] = df.apply(get_gravity, axis=1)
-    return df
+    if not hasattr(get_planets, "_cache"):
+        logger.info("Initializing planet cache")
+        get_planets._cache = {}  # pyright: ignore[reportFunctionMemberAccess]
 
-def get_description(query: PlanetQuery | None = None) -> str:
+    if cache_key in get_planets._cache:  # pyright: ignore[reportFunctionMemberAccess]
+        logger.info("Cache hit for query: %s", query.model_dump(exclude_none=True))
+        return get_planets._cache[cache_key]  # pyright: ignore[reportFunctionMemberAccess]
+    logger.info("Cache miss for query: %s", query.model_dump(exclude_none=True))
+
+    conditions = []
+
+    dump_kwargs = {"exclude_none": True, "exclude": {"gravity"}}
+    for key, value in query.model_dump(**dump_kwargs).items() if query else {}:
+        if isinstance(value, str):
+            if key == "st_spectype":
+                conditions.append(f"{key} LIKE '{value}%'")
+            else:
+                conditions.append(f"{key} = '{value}'")
+        elif isinstance(value, tuple):
+            conditions.append(f"{key} BETWEEN {value[0]} AND {value[1]}")
+        elif isinstance(value, int):
+            conditions.append(f"{key} = {value}")
+
+    if query and query.gravity is not None:
+        g_min, g_max = query.gravity
+        conditions.append(
+            f"(9.807 * pl_masse / (pl_rade * pl_rade)) BETWEEN {g_min} AND {g_max}"
+        )
+
+    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+
+    query_str = f"""
+        SELECT 
+            {COLUMNS}, 
+            (9.807 * pl_masse / (pl_rade * pl_rade)) as gravity
+        FROM 
+            exoplanets 
+        {where_clause}
+    """
+    with sqlite3.connect("planets.db") as conn:
+        conn.row_factory = sqlite3.Row
+        cursor = conn.execute(query_str)
+        result = [Planet(**dict(row)) for row in cursor.fetchall()]
+        get_planets._cache[cache_key] = result  # pyright: ignore[reportFunctionMemberAccess]
+        return result
+
+
+def get_planet_description(query: PlanetQuery | None = None) -> str:
     """Fetch planets from the archive and explain the first match."""
-    planet_info = get_planets(query)
-    if planet_info is None or planet_info.empty:
+    planet_info = get_planets(query or PlanetQuery())
+    if not planet_info:
         return "No matching planets found for the provided features."
-    return explain_planet(planet_info.iloc[0])
+    return explain_planet(planet_info[0])
 
-get_planets()
+
+STAR_COLUMNS = "hostname, st_spectype, st_teff, st_mass, st_rad, st_lum, st_age, sy_snum, sy_pnum, sy_dist, glat, glon, ra, dec"
+
+
+def _star_query_to_cache_key(query: StarQuery) -> str:
+    """Convert StarQuery to a hashable cache key."""
+    dump = query.model_dump(exclude_none=True)
+    return hashlib.md5(json.dumps(dump, sort_keys=True).encode()).hexdigest()
+
+
+def get_stars(query: StarQuery = StarQuery()) -> list[Star]:
+    """
+    Returns all unique stars that satisfy the given keyword arguments.
+    Groups by hostname to deduplicate across multiple planet rows.
+    """
+    cache_key = _star_query_to_cache_key(query)
+
+    if not hasattr(get_stars, "_cache"):
+        logger.info("Initialising star cache")
+        get_stars._cache = {}  # pyright: ignore[reportFunctionMemberAccess]
+
+    if cache_key in get_stars._cache:  # pyright: ignore[reportFunctionMemberAccess]
+        logger.info("Cache hit for star query: %s", query.model_dump(exclude_none=True))
+        return get_stars._cache[cache_key]  # pyright: ignore[reportFunctionMemberAccess]
+    logger.info("Cache miss for star query: %s", query.model_dump(exclude_none=True))
+
+    conditions = []
+
+    for key, value in query.model_dump(exclude_none=True).items():
+        if isinstance(value, str):
+            if key == "st_spectype":
+                conditions.append(f"{key} LIKE '{value}%'")
+            else:
+                conditions.append(f"{key} = '{value}'")
+        elif isinstance(value, tuple):
+            conditions.append(f"{key} BETWEEN {value[0]} AND {value[1]}")
+        elif isinstance(value, int):
+            conditions.append(f"{key} = {value}")
+
+    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+
+    query_str = f"""
+        SELECT {STAR_COLUMNS}
+        FROM exoplanets
+        {where_clause}
+        GROUP BY hostname
+    """
+    with sqlite3.connect("planets.db") as conn:
+        conn.row_factory = sqlite3.Row
+        cursor = conn.execute(query_str)
+        result = [Star(**dict(row)) for row in cursor.fetchall()]
+        get_stars._cache[cache_key] = result  # pyright: ignore[reportFunctionMemberAccess]
+        return result
+
+
+def explain_star(features: Star) -> str:
+    """Build an interesting, human-readable explanation from star features."""
+
+    hostname = features.hostname or "This star"
+    st_spectype = features.st_spectype
+    st_teff = features.st_teff
+    st_mass = features.st_mass
+    st_rad = features.st_rad
+    st_lum = features.st_lum
+    st_age = features.st_age
+    sy_snum = features.sy_snum
+    sy_pnum = features.sy_pnum
+    sy_dist = features.sy_dist
+
+    if not st_spectype:
+        spec_desc = "a star with an unknown spectral classification"
+    else:
+        spec_letter = st_spectype[0].upper()
+        spec_classes = {
+            "O": "an extremely hot and luminous O-type",
+            "B": "a hot blue-white B-type",
+            "A": "a white A-type",
+            "F": "a yellow-white F-type",
+            "G": "a yellow G-type (like our Sun)",
+            "K": "an orange K-type",
+            "M": "a cool red M-type",
+            "L": "an ultra-cool L-type brown dwarf",
+            "T": "a cool T-type brown dwarf",
+            "Y": "an extremely cool Y-type brown dwarf",
+        }
+        spec_desc = spec_classes.get(spec_letter, f"a {st_spectype}-type")
+        spec_desc += f" star (spectral type {st_spectype})"
+
+    if st_teff is None:
+        temp_desc = "its surface temperature is unknown"
+    elif st_teff < 3500:
+        temp_desc = f"with a cool surface temperature of {st_teff:.0f} K"
+    elif st_teff < 6000:
+        temp_desc = f"with a moderate surface temperature of {st_teff:.0f} K"
+    elif st_teff < 10000:
+        temp_desc = f"with a hot surface temperature of {st_teff:.0f} K"
+    else:
+        temp_desc = f"with a scorching surface temperature of {st_teff:.0f} K"
+
+    if st_rad is None:
+        size_desc = ""
+    elif st_rad < 0.5:
+        size_desc = f" It is a compact star at {st_rad:.2f} solar radii."
+    elif st_rad < 1.5:
+        size_desc = f" It is roughly Sun-sized at {st_rad:.2f} solar radii."
+    elif st_rad < 5.0:
+        size_desc = f" It is a large star at {st_rad:.2f} solar radii."
+    else:
+        size_desc = f" It is a giant star at {st_rad:.2f} solar radii."
+
+    if st_age is None:
+        age_desc = ""
+    elif st_age < 1.0:
+        age_desc = f" At {st_age:.2f} Gyr old, it is a relatively young star."
+    elif st_age < 5.0:
+        age_desc = f" At {st_age:.2f} Gyr old, it is a middle-aged star."
+    elif st_age < 10.0:
+        age_desc = f" At {st_age:.2f} Gyr old, it is a mature star."
+    else:
+        age_desc = f" At {st_age:.2f} Gyr old, it is an ancient star."
+
+    if sy_snum is not None and sy_snum >= 2:
+        system_labels = {2: "binary", 3: "triple", 4: "quadruple"}
+        system_word = system_labels.get(sy_snum, f"{sy_snum}-star")
+        system_desc = f" It is part of a {system_word} star system."
+    else:
+        system_desc = ""
+
+    if sy_pnum is None or sy_pnum == 0:
+        planet_desc = ""
+    elif sy_pnum == 1:
+        planet_desc = " It hosts 1 known planet."
+    else:
+        planet_desc = f" It hosts {sy_pnum} known planets."
+
+    details = []
+    if st_mass is not None:
+        details.append(f"mass: {st_mass:.2f} M☉")
+    if st_rad is not None:
+        details.append(f"radius: {st_rad:.2f} R☉")
+    if st_lum is not None:
+        details.append(f"luminosity: {st_lum:.2f} L☉")
+    if st_teff is not None:
+        details.append(f"temperature: {st_teff:.0f} K")
+    if sy_dist is not None:
+        details.append(f"distance: {sy_dist * PSC_TO_LY:.1f} ly")
+
+    details_text = (
+        "; ".join(details)
+        if details
+        else "no detailed physical measurements yet! Become the first lifeforms in the universe to find out more about it, only with Starscanner™."
+    )
+
+    return (
+        f"{hostname} is {spec_desc}, {temp_desc}.{size_desc}{age_desc}{system_desc}{planet_desc} "
+        f"Key stats: {details_text}."
+    )
+
+
+def get_star_description(query: StarQuery | None = None) -> str:
+    """Fetch stars from the archive and explain the first match."""
+    star_info = get_stars(query or StarQuery())
+    if not star_info:
+        return "No matching stars found for the provided features."
+    return explain_star(star_info[0])

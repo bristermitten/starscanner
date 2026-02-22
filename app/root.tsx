@@ -7,9 +7,12 @@ import {
   ScrollRestoration,
 } from "react-router";
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Route } from "./+types/root";
 import "./app.css";
 import { StarBackground } from "~/components/StarBackground";
+
+const queryClient = new QueryClient();
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -38,28 +41,28 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <ScrollRestoration />
         <Scripts />
         <div className="mx-auto w-[95dvw] border-white border rounded-xl mb-5 bg-black/10 backdrop-blur-sm py-2 px-5">
-          <span>
+          <p>
             Shooting Star by HA TAE WOONG from{" "}
             <a
               href="https://thenounproject.com/browse/icons/term/shooting-star/"
               target="_blank"
-              title="Shooting Star Icons"
+              title="Shooting Star Icons" rel="noopener"
             >
               Noun Project
             </a>{" "}
             (CC BY 3.0)
-          </span>
-          <span>
+          </p>
+          <p>
             spaceship by Royyan Wijaya from{" "}
             <a
               href="https://thenounproject.com/browse/icons/term/spaceship/"
               target="_blank"
-              title="spaceship Icons"
+              title="spaceship Icons" rel="noopener"
             >
               Noun Project
             </a>{" "}
             (CC BY 3.0)
-          </span>
+          </p>
         </div>
       </body>
     </html>
@@ -67,7 +70,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Outlet />
+    </QueryClientProvider>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

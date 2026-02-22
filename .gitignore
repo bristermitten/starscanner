@@ -9,9 +9,11 @@
 
 # Python
 .venv
+api/__pycache__
 
 .vscode
 .idea
 
 # generated code
 app/client/gen/**
+
