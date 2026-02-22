@@ -12,9 +12,15 @@ export default function Header() {
 				<h1 className="text-white font-extrabold text-5xl">Starscanner</h1>
 			</Link>
 			<nav className="ml-auto flex gap-6 items-center text-sm font-semibold tracking-wider text-white/70">
-				<Link to="/" className="hover:text-white transition-colors">HOME</Link>
-				<Link to="/planets" className="hover:text-white transition-colors">PLANETS</Link>
-				<Link to="/stars" className="hover:text-white transition-colors">STARS</Link>
+				<Link to="/" className="hover:text-white transition-colors">
+					HOME
+				</Link>
+				<Link to="/planets" className="hover:text-white transition-colors">
+					PLANETS
+				</Link>
+				<Link to="/stars" className="hover:text-white transition-colors">
+					STARS
+				</Link>
 			</nav>
 		</div>
 	);

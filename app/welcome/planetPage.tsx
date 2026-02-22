@@ -2,7 +2,11 @@ import { Link } from "react-router";
 import type { Planet } from "~/client/gen";
 import { Badge } from "~/components/Badge";
 import { usePlanetDescription } from "~/hooks/usePlanetDescription";
-import { getPlanetType, getTempZone, getSystemLabel } from "~/lib/classifications";
+import {
+	getPlanetType,
+	getTempZone,
+	getSystemLabel,
+} from "~/lib/classifications";
 
 type PlanetPageProps = {
 	planet: Planet;
