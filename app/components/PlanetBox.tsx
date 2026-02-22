@@ -45,12 +45,7 @@ export const PlanetBox = ({ planet }: { planet: Planet }) => {
 					{!shouldLoad || isLoading ? (
 						<span className="text-white/50">...</span>
 					) : (
-						descriptionLines.map((line, i) => (
-							<span key={line.slice(0, 20)}>
-								{line}
-								{i < descriptionLines.length - 1 && <br />}
-							</span>
-						))
+						descriptionLines.map((line, i) => line)
 					)}
 				</p>
 			</div>
