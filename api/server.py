@@ -45,6 +45,7 @@ def use_route_names_as_operation_ids(app: FastAPI) -> None:
             route.operation_id = route.name
 
 
+
 @app.get("/planets", response_model=list[Planet])
 def search_planets(query: Annotated[PlanetQuery, Query()]) -> list[Planet]:
     logger.info("Searching planets with query: %s", query.model_dump(exclude_none=True))

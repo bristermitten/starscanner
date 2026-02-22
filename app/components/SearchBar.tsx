@@ -5,151 +5,23 @@ import {
 	ComboboxOptions,
 } from "@headlessui/react";
 import { useQuery } from "@tanstack/react-query";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import type React from "react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { FaSearch } from "react-icons/fa";
 import type { PlanetQuery } from "~/client/client";
 import { searchPlanetsOptions } from "~/client/gen/@tanstack/react-query.gen";
 import { BlurredItem } from "~/components/BlurredItem";
 import { ExplorePage } from "~/components/ExplorePage";
+import { PlanetCombobox } from "~/components/PlanetCombobox";
 
 export type SearchBarProps = {
 	homePlanet: string;
 	destinationPlanet: string;
 	exploreQuery?: PlanetQuery;
 };
-
-const PLANET_OPTIONS = [
-	"Earth",
-	"Mars",
-	"Venus",
-	"Jupiter",
-	"Saturn",
-	"Uranus",
-	"Neptune",
-	"Mercury",
-	"Pluto",
-];
-
 const EXPLORE_OPTION = "__EXPLORE__";
-
-const OPTION_CLASS = (focus: boolean) =>
-	`px-4 py-2 cursor-pointer text-white ${focus ? "bg-blue-600" : "bg-transparent"}`;
-
-type PlanetComboboxProps = {
-	id: string;
-	placeholder: string;
-	value: string;
-	onChange: (value: string) => void;
-	compact: boolean;
-	extraOptions?: React.ReactNode;
-};
-
-const PlanetCombobox = ({
-	id,
-	placeholder,
-	value,
-	onChange,
-	compact,
-	extraOptions,
-}: PlanetComboboxProps) => {
-	const inputRef = useRef<HTMLInputElement | null>(null);
-	const lastValid = useRef(value);
-	const [query, setQuery] = useState("");
-	const [isOpen, setIsOpen] = useState(false);
-
-	const filtered = PLANET_OPTIONS.filter((p) =>
-		p.toLowerCase().includes(query.toLowerCase()),
-	);
-
-	const handleSelect = (selected: string | null) => {
-		if (!selected) {
-			onChange("");
-			setQuery("");
-			lastValid.current = "";
-			return;
-		}
-		onChange(selected);
-		setQuery(selected);
-		lastValid.current = selected;
-		setIsOpen(false);
-		inputRef.current?.blur();
-	};
-
-	const handleClear = (e: React.MouseEvent) => {
-		e.preventDefault();
-		onChange("");
-		setQuery("");
-		lastValid.current = "";
-		inputRef.current?.focus();
-	};
-
-	const commonComboBoxClasses =
-		"border-2 border-white rounded-xl bg-white/10 backdrop-blur-sm text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:bg-white/20 transition-all w-full";
-
-	return (
-		<Combobox value={value} onChange={handleSelect}>
-			<div className="relative">
-				<ComboboxInput
-					ref={inputRef}
-					id={id}
-					placeholder={placeholder}
-					className={
-						commonComboBoxClasses +
-						(compact ? " px-4 py-2 pr-10 text-sm" : " px-6 py-4 pr-12 text-lg")
-					}
-					autoComplete="off"
-					value={value}
-					onChange={(e) => {
-						setQuery(e.target.value);
-						onChange(e.target.value);
-						setIsOpen(true);
-					}}
-					onFocus={(e) => {
-						setIsOpen(true);
-						e.target.select();
-					}}
-					onBlur={() => {
-						setTimeout(() => {
-							setIsOpen(false);
-							onChange(lastValid.current);
-							setQuery(lastValid.current);
-						}, 200);
-					}}
-				/>
-
-				{value && (
-					<button
-						type="button"
-						className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
-						onMouseDown={handleClear}
-					>
-						✕
-					</button>
-				)}
-
-				{isOpen && (filtered.length > 0 || extraOptions) && (
-					<ComboboxOptions
-						static
-						className="absolute z-20 mt-2 w-full rounded-xl border border-white/10 bg-gray-900 shadow-lg max-h-64 overflow-auto"
-					>
-						{extraOptions}
-						{filtered.map((planet) => (
-							<ComboboxOption
-								key={planet}
-								value={planet}
-								className={({ focus }) => OPTION_CLASS(focus)}
-							>
-								{planet}
-							</ComboboxOption>
-						))}
-					</ComboboxOptions>
-				)}
-			</div>
-		</Combobox>
-	);
-};
 
 const Tooltip = ({ text }: { text: string }) => (
 	<div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block bg-gray-900 text-white text-xs rounded-lg py-2 px-3 w-max border border-gray-700 z-10">
@@ -185,6 +57,17 @@ export const SearchBar = ({
 	const exploreQueryRef = useRef<PlanetQuery>({});
 	const [exploreQuery, setExploreQuery] = useState<PlanetQuery>({});
 	const destinationInputRef = useRef<HTMLInputElement | null>(null);
+
+	const planetOptions =
+		useQuery({
+			...searchPlanetsOptions({ query: {} }),
+			staleTime: Infinity,
+		}).data ?? [];
+
+	const planetNames = useMemo(
+		() => planetOptions.map((p) => p.pl_name ?? "").filter((n) => n),
+		[planetOptions],
+	);
 
 	const { data: prefetchData, isFetching: prefetching } = useQuery({
 		...searchPlanetsOptions({ query: exploreQuery }),
@@ -233,6 +116,7 @@ export const SearchBar = ({
 								id="homePlanet"
 								placeholder="Enter home planet"
 								value={field.value ?? ""}
+								planetOptions={planetNames}
 								onChange={field.onChange}
 								compact={isExploreMode}
 							/>
@@ -289,6 +173,7 @@ export const SearchBar = ({
 										field.onChange(value);
 									}}
 									compact={isExploreMode}
+									planetOptions={planetNames}
 									extraOptions={
 										<ComboboxOption
 											value={EXPLORE_OPTION}
