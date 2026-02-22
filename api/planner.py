@@ -44,12 +44,12 @@ def get_journeys(query : JourneyQuery | None = None):
     journeys = []
     for airline in airlines.keys():
         for transport in transports.keys():
-            if airline == "Galactinomical" or airline == "Beltalowdairways":
+            if airline == "Galactinomical" or airline == "Beltrans AG":
                 if transport == "Gen 1 Warper" or transport == "Deep Space 10 Fusion Shuttle" or transport == "VX-A3 Slingshot":
                     continue
             cost_modifier = airlines[airline]
             final_cost, time_taken = travel_costs(distance, transports, transport, cost_modifier, cryo)
-            if (max_cost and final_cost > max_cost) or (max_time and time_taken > max_time):
+            if (max_cost != 0 and final_cost > max_cost) or (max_time != 0 and time_taken > max_time):
                 continue
             journey = {"source_planet": source_planet, 
                        "destination_planet": destination_planet,
