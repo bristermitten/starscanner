@@ -1,12 +1,17 @@
 import logging
-import math
 from typing import Annotated
 
 from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.routing import APIRoute
 from planner import get_journeys
-from scanner import galactic_distance, get_planet_description, get_planets, get_star_description, get_stars
+from scanner import (
+    galactic_distance,
+    get_planet_description,
+    get_planets,
+    get_star_description,
+    get_stars,
+)
 from server_types import (
     DistanceRequest,
     DistanceResponse,
@@ -47,7 +52,6 @@ def use_route_names_as_operation_ids(app: FastAPI) -> None:
             route.operation_id = route.name
 
 
-
 @app.get("/planets", response_model=list[Planet])
 def search_planets(query: Annotated[PlanetQuery, Query()]) -> list[Planet]:
     logger.info("Searching planets with query: %s", query.model_dump(exclude_none=True))
@@ -79,10 +83,13 @@ def compute_distance(data: DistanceRequest) -> DistanceResponse:
 
 @app.get("/description")
 def get_description(query: Annotated[PlanetQuery, Query()]) -> str:
-    logger.info("Getting description for query: %s", query.model_dump(exclude_none=True))
+    logger.info(
+        "Getting description for query: %s", query.model_dump(exclude_none=True)
+    )
     description = get_planet_description(query)
     logger.info("Description: %s", description)
     return description
+
 
 @app.get("/stars", response_model=list[Star])
 def search_stars(query: Annotated[StarQuery, Query()]) -> list[Star]:
@@ -92,7 +99,9 @@ def search_stars(query: Annotated[StarQuery, Query()]) -> list[Star]:
 
 @app.get("/star-description")
 def get_star_desc(query: Annotated[StarQuery, Query()]) -> str:
-    logger.info("Getting star description for query: %s", query.model_dump(exclude_none=True))
+    logger.info(
+        "Getting star description for query: %s", query.model_dump(exclude_none=True)
+    )
     description = get_star_description(query)
     logger.info("Star description: %s", description)
     return description

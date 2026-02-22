@@ -1,10 +1,8 @@
-from functools import lru_cache
 import hashlib
 import json
 import logging
 import sqlite3
 
-import pandas as pd
 import numpy as np
 
 from server_types import Planet, PlanetQuery, Star, StarQuery, GalacticCoord
@@ -337,7 +335,9 @@ def explain_star(features: Star) -> str:
         details.append(f"distance: {sy_dist * PSC_TO_LY:.1f} ly")
 
     details_text = (
-        "; ".join(details) if details else "no detailed physical measurements yet! Become the first lifeforms in the universe to find out more about it, only with Starscanner™."
+        "; ".join(details)
+        if details
+        else "no detailed physical measurements yet! Become the first lifeforms in the universe to find out more about it, only with Starscanner™."
     )
 
     return (
