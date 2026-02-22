@@ -72,7 +72,7 @@ def search_journeys(query: JourneyQuery) -> list[Journey]:
         return []
     records = df.to_dict(orient="records")
     logger.info("Returning %d journeys", len(records))
-    return [Journey(**row) for row in records]
+    return [Journey(**row) for row in records] # type: ignore[arg-type]
 
 
 @app.post("/distance")

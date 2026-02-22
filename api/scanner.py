@@ -111,22 +111,10 @@ def explain_planet(features: dict | pd.Series) -> str:
         f"Key stats: {details_text}."
     )
 
-def get_planets(query : PlanetQuery | None = None) -> pd.DataFrame | None:
+def get_planets(query : PlanetQuery = PlanetQuery()) -> pd.DataFrame | None:
     """
     Returns all planets that satisfy the given keyword arguments. All tuple keywords are the respective minimum and maximum
     value for that parameter, and it is inclusive.
-
-    :param str pl_name: The name of the exoplanet.
-    :param str hostname: The name of the host stellar system.
-    :param tuple sy_snum: The number of stars in the system.
-    :param tuple sy_pnum: The number of planets in the system.
-    :param int cb_flag: A flag that indicates if the planet orbits a binary system.
-    :param tuple pl_orbper: Time the planet takes to make a complete orbit of the host system in days.
-    :param tuple pl_rade: Length of the line segment from the centre of the planet to its surface, measured in units of radius of the Earth.
-    :param tuple pl_masse: The amount of matter in the planet measured in units of Earth masses.
-    :param tuple pl_eqt: The equiblibrium temperature of the planet as modeled by a black body heated only by its host star, given in Kelvins.
-    :param str st_spectype: Classification of the star based on their spectral characteristics, using the Morgan-Keenan system.
-    :param tuple st_age: The age of the host star, given in Giga years.
     """
     conditions = []            
                                                                                                                                                                  
@@ -167,11 +155,15 @@ def get_planets(query : PlanetQuery | None = None) -> pd.DataFrame | None:
     df = table.to_pandas()
     logger.info(table)
     df["gravity"] = df.apply(get_gravity, axis=1)
+
+    if query.gravity is not None:
+        df = df[df["gravity"].between(query.gravity[0], query.gravity[1])]
+
     return df
 
 def get_description(query: PlanetQuery | None = None) -> str:
     """Fetch planets from the archive and explain the first match."""
-    planet_info = get_planets(query)
+    planet_info = get_planets(query or PlanetQuery())
     if planet_info is None or planet_info.empty:
         return "No matching planets found for the provided features."
     return explain_planet(planet_info.iloc[0])
