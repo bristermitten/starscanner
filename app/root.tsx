@@ -34,6 +34,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
 				<Meta />
 				<Links />
+<script defer src="https://umami.murraygrov.es/script.js" data-website-id="949c21d7-c738-45bd-a310-97e7107dcfde"></script>
 			</head>
 			<body className={"text-white"}>
 				<StarBackground>{children}</StarBackground>
